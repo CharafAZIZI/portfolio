@@ -1,0 +1,19 @@
+/* ============================================================================
+   MIDNIGHT BLUE — TECH PREMIUM · Global stylesheet
+   ----------------------------------------------------------------------------
+   Charaf Azizi — portfolio. Dark midnight-blue theme by default, professional
+   light theme through html[data-theme='light'].
+
+   Load order (Sass @use emits each file exactly once, in this order):
+   1. styles/tokens      — fonts import, design tokens, Tailwind @theme wiring
+   2. tailwindcss        — framework: preflight + utilities
+   3. styles/typography  — base element styles (after preflight, so they win)
+   4. styles/animations  — motion tokens, keyframes, reduced-motion handling
+   5. styles/utilities   — container/section primitives + component styles
+   ========================================================================== */
+
+@use 'styles/tokens';
+@use 'tailwindcss';
+@use 'styles/typography';
+@use 'styles/animations';
+@use 'styles/utilities';

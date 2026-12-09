@@ -1,0 +1,164 @@
+/* ============================================================================
+   MIDNIGHT BLUE — TECH PREMIUM · Design tokens
+   ----------------------------------------------------------------------------
+   The single source of truth for the portfolio's visual language.
+   Raw values (hex codes, shadow stacks, timing) are declared HERE and nowhere
+   else; every other stylesheet reads these custom properties.
+
+   Theme contract
+   --------------
+   · :root                   → dark palette (default)
+   · html[data-theme='light'] → light palette override
+   · Tailwind utilities (bg-background, text-foreground, border-border,
+     font-heading, font-body, …) are wired to these variables through the
+     @theme blocks at the bottom of this file.
+
+   Keep this file framework-agnostic CSS: only variables, @theme wiring and
+   comments — no rules that paint anything.
+   ========================================================================== */
+
+/* Web fonts are loaded once in src/index.html with preconnect hints. */
+
+/* ---------------------------------------------------------------------------
+   Dark theme (default) — midnight blue surfaces, sky accent
+   --------------------------------------------------------------------------- */
+:root {
+  color-scheme: dark;
+
+  /* Surfaces */
+  --background: #080d1a;
+  --surface: #111b2e;
+  --surface-light: #1b2940;
+
+  /* Brand + interactive */
+  --primary: #2563eb;
+  --primary-hover: #1d4ed8;
+  --primary-foreground: #ffffff;
+  --accent: #38bdf8;
+  --accent-hover: #0ea5e9;
+  --accent-foreground: #080d1a;
+
+  /* Content */
+  --foreground: #f1f5f9;
+  --muted: #94a3b8;
+
+  /* Lines, focus, validation */
+  --border: #26354d;
+  --border-strong: #3b5175;
+  --ring: #38bdf8;
+  --danger: #f87171;
+
+  /* Selection tint + decorative hairline grids */
+  --selection-bg: color-mix(in oklab, var(--accent) 26%, transparent);
+  --grid-line: color-mix(in oklab, var(--border) 70%, transparent);
+
+  /* Elevation — deep midnight-tinted shadow stacks */
+  --elevation-sm: 0 1px 2px 0 rgb(2 6 23 / 0.6);
+  --elevation-md: 0 4px 10px -2px rgb(2 6 23 / 0.65), 0 2px 4px -3px rgb(2 6 23 / 0.5);
+  --elevation-lg: 0 14px 24px -8px rgb(2 6 23 / 0.7), 0 4px 8px -6px rgb(2 6 23 / 0.55);
+  --elevation-xl: 0 24px 40px -12px rgb(2 6 23 / 0.75), 0 8px 14px -8px rgb(2 6 23 / 0.6);
+  --elevation-2xl: 0 36px 64px -16px rgb(2 6 23 / 0.8);
+
+  /* Layout rhythm */
+  --container-width: 80rem;
+  --gutter: clamp(1rem, 4vw, 2rem);
+  --section-space: clamp(4rem, 9vw, 7rem);
+
+  /* Motion — short, purposeful, never decorative */
+  --duration-fast: 140ms;
+  --duration-base: 220ms;
+  --duration-slow: 480ms;
+  --ease-standard: cubic-bezier(0.4, 0, 0.2, 1);
+  --ease-emphasized: cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+/* ---------------------------------------------------------------------------
+   Light theme — professional, cool-white with the same blue identity
+   --------------------------------------------------------------------------- */
+html[data-theme='light'] {
+  color-scheme: light;
+
+  /* Surfaces */
+  --background: #f8fafc;
+  --surface: #ffffff;
+  --surface-light: #eff6ff;
+
+  /* Brand + interactive */
+  --primary: #2563eb;
+  --primary-hover: #1d4ed8;
+  --primary-foreground: #ffffff;
+  --accent: #0369a1;
+  --accent-hover: #075985;
+  --accent-foreground: #ffffff;
+
+  /* Content */
+  --foreground: #0f172a;
+  --muted: #64748b;
+
+  /* Lines, focus, validation */
+  --border: #e2e8f0;
+  --border-strong: #cbd5e1;
+  --ring: #2563eb;
+  --danger: #dc2626;
+
+  /* Selection tint + decorative hairline grids */
+  --selection-bg: color-mix(in oklab, var(--accent) 20%, transparent);
+  --grid-line: color-mix(in oklab, var(--border) 80%, transparent);
+
+  /* Elevation — slate-tinted, low-opacity shadows for white surfaces */
+  --elevation-sm: 0 1px 2px 0 rgb(15 23 42 / 0.06);
+  --elevation-md: 0 4px 10px -2px rgb(15 23 42 / 0.08), 0 2px 4px -3px rgb(15 23 42 / 0.06);
+  --elevation-lg: 0 14px 24px -8px rgb(15 23 42 / 0.1), 0 4px 8px -6px rgb(15 23 42 / 0.06);
+  --elevation-xl: 0 24px 40px -12px rgb(15 23 42 / 0.12), 0 8px 14px -8px rgb(15 23 42 / 0.08);
+  --elevation-2xl: 0 36px 64px -16px rgb(15 23 42 / 0.14);
+}
+
+/* ---------------------------------------------------------------------------
+   Tailwind theme wiring
+   ---------------------------------------------------------------------------
+   @theme inline maps the runtime variables above to utility namespaces:
+   text-foreground · bg-surface · border-border · text-muted · font-heading …
+   `inline` keeps a layer of var() indirection out of the generated utilities,
+   so they resolve against whichever theme is active at runtime.
+   --------------------------------------------------------------------------- */
+@theme inline {
+  /* Colors */
+  --color-background: var(--background);
+  --color-surface: var(--surface);
+  --color-surface-light: var(--surface-light);
+  --color-primary: var(--primary);
+  --color-primary-hover: var(--primary-hover);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-accent: var(--accent);
+  --color-accent-hover: var(--accent-hover);
+  --color-accent-foreground: var(--accent-foreground);
+  --color-foreground: var(--foreground);
+  --color-muted: var(--muted);
+  --color-border: var(--border);
+  --color-border-strong: var(--border-strong);
+  --color-ring: var(--ring);
+  --color-danger: var(--danger);
+
+  /* Elevation (per-theme shadow stacks) */
+  --shadow-sm: var(--elevation-sm);
+  --shadow-md: var(--elevation-md);
+  --shadow-lg: var(--elevation-lg);
+  --shadow-xl: var(--elevation-xl);
+  --shadow-2xl: var(--elevation-2xl);
+}
+
+/* Typography + fluid display scale. These values are theme-independent, so a
+   plain (non-inline) @theme block is enough. */
+@theme {
+  --font-heading: 'Space Grotesk', 'Inter', ui-sans-serif, system-ui, -apple-system,
+    'Segoe UI', Roboto, sans-serif;
+  --font-body: 'Inter', ui-sans-serif, system-ui, -apple-system, 'Segoe UI', Roboto,
+    'Helvetica Neue', Arial, sans-serif;
+  --font-sans: var(--font-body);
+
+  /* Fluid display sizes — used by the base heading styles in
+     _typography.scss and available as text-h1 / text-h2 / text-h3. */
+  --text-h1: clamp(2.25rem, 1.55rem + 3.4vw, 3.75rem);
+  --text-h2: clamp(1.75rem, 1.3rem + 2.2vw, 2.5rem);
+  --text-h3: clamp(1.375rem, 1.05rem + 1.4vw, 1.75rem);
+}

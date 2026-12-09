@@ -1,0 +1,66 @@
+import { ChangeDetectionStrategy, Component, inject } from '@angular/core';
+import { RouterLink } from '@angular/router';
+import { LucideArrowUpRight } from '@lucide/angular';
+import { projects } from '../../core/data/portfolio.data';
+import { ProjectKind } from '../../core/models/portfolio.models';
+import { TranslationService } from '../../core/services/translation.service';
+import { SectionHeadingComponent } from '../../shared/components/section-heading';
+
+@Component({
+  selector: 'app-projects',
+  imports: [SectionHeadingComponent, RouterLink, LucideArrowUpRight],
+  changeDetection: ChangeDetectionStrategy.OnPush,
+  template: `
+    <section id="projects" class="section-shell scroll-mt-20">
+      <div class="site-container">
+        <app-section-heading [eyebrow]="i18n.t('projects.subtitle')" [title]="i18n.t('projects.title')" />
+        <div class="grid gap-5 md:grid-cols-2 xl:grid-cols-3">
+          @for (project of projects; track project.slug) {
+            <article class="project-card group">
+              <div class="mb-6 flex items-start justify-between gap-4">
+                <span class="border border-border px-2.5 py-1 font-mono text-[10px] tracking-wider text-muted uppercase">{{ kindLabel(project.kind) }}</span>
+                <span class="font-mono text-xs text-muted/60">0{{ $index + 1 }}</span>
+              </div>
+              <h3 class="font-heading text-2xl font-semibold tracking-tight text-foreground">{{ project.name }}</h3>
+              <p class="mt-4 flex-1 text-sm leading-6 text-muted">{{ i18n.localized(project.summary) }}</p>
+              @if (project.verificationPending) {
+                <p class="mt-4 border-l-2 border-accent/60 pl-3 text-xs leading-5 text-muted">{{ i18n.t('projects.pending') }}</p>
+              }
+              @if (project.technologies.length) {
+                <ul class="mt-5 flex flex-wrap gap-2">
+                  @for (technology of project.technologies.slice(0, 5); track technology) {
+                    <li class="tech-tag">{{ technology }}</li>
+                  }
+                  @if (project.technologies.length > 5) {
+                    <li class="tech-tag">+{{ project.technologies.length - 5 }}</li>
+                  }
+                </ul>
+              }
+              <a [routerLink]="['/projects', project.slug]" class="mt-7 inline-flex items-center gap-2 text-sm font-semibold text-primary transition-colors group-hover:text-accent">
+                {{ i18n.t('projects.viewCase') }}<svg lucideArrowUpRight class="size-4 transition-transform group-hover:translate-x-0.5 group-hover:-translate-y-0.5" aria-hidden="true"></svg>
+                <span class="sr-only">— {{ project.name }}</span>
+              </a>
+            </article>
+          }
+        </div>
+      </div>
+    </section>
+  `,
+})
+export class ProjectsComponent {
+  readonly i18n = inject(TranslationService);
+  readonly projects = projects;
+
+  kindLabel(kind: ProjectKind): string {
+    switch (kind) {
+      case 'professional':
+        return this.i18n.t('projects.professional');
+      case 'academic':
+        return this.i18n.t('projects.academic');
+      case 'personal':
+        return this.i18n.t('projects.personal');
+      case 'unverified':
+        return this.i18n.t('projects.unverified');
+    }
+  }
+}

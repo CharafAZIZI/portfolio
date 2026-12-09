@@ -1,0 +1,5 @@
+User-agent: *
+Allow: /
+
+# Add the absolute production sitemap URL after deployment, for example:
+# Sitemap: https://your-domain.example/sitemap.xml

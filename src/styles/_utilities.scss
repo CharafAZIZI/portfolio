@@ -1,0 +1,264 @@
+/* ============================================================================
+   MIDNIGHT BLUE — TECH PREMIUM · Utilities & shared component styles
+   ----------------------------------------------------------------------------
+   Layout primitives (container, section rhythm) and the component classes the
+   app shell reuses: buttons, links, cards, tags, form fields and the
+   decorative backdrops of the hero/portrait placeholders.
+
+   These live in @layer components so that Tailwind utilities applied in
+   component templates (w-full, hidden, text-sm, …) always override them.
+   ========================================================================== */
+
+@layer components {
+  /* ---------------------------------------------------------------- layout */
+
+  /* Page-wide content measure with responsive gutters */
+  .site-container {
+    width: 100%;
+    max-width: var(--container-width);
+    margin-inline: auto;
+    padding-inline: var(--gutter);
+  }
+
+  /* Vertical rhythm shared by every page section */
+  .section-shell {
+    padding-block: var(--section-space);
+  }
+
+  /* --------------------------------------------------------------- buttons */
+
+  :is(.button-primary, .button-secondary) {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.5rem;
+    height: 2.75rem;
+    padding-inline: 1.125rem;
+    border: 1px solid transparent;
+    border-radius: var(--radius-sm);
+    font-family: var(--font-body);
+    font-size: 0.875rem;
+    font-weight: 600;
+    line-height: 1;
+    white-space: nowrap;
+    cursor: pointer;
+    transition:
+      background-color var(--duration-fast) var(--ease-standard),
+      border-color var(--duration-fast) var(--ease-standard),
+      color var(--duration-fast) var(--ease-standard);
+  }
+
+  .button-primary {
+    background-color: var(--primary);
+    border-color: var(--primary);
+    color: var(--primary-foreground);
+  }
+
+  .button-primary:not(:disabled):hover {
+    background-color: var(--primary-hover);
+    border-color: var(--primary-hover);
+  }
+
+  .button-secondary {
+    background-color: var(--surface);
+    border-color: var(--border);
+    color: var(--foreground);
+  }
+
+  .button-secondary:not(:disabled):hover {
+    border-color: var(--primary);
+    color: var(--primary);
+  }
+
+  :is(.button-primary, .button-secondary, .icon-button):is(:disabled, [aria-disabled='true']) {
+    opacity: 0.55;
+    cursor: not-allowed;
+  }
+
+  .icon-button {
+    display: inline-grid;
+    place-items: center;
+    width: 2.5rem;
+    height: 2.5rem;
+    border: 1px solid var(--border);
+    border-radius: var(--radius-sm);
+    background-color: var(--surface);
+    color: var(--foreground);
+    cursor: pointer;
+    transition:
+      border-color var(--duration-fast) var(--ease-standard),
+      color var(--duration-fast) var(--ease-standard);
+  }
+
+  .icon-button:not(:disabled):hover {
+    border-color: var(--primary);
+    color: var(--primary);
+  }
+
+  /* ----------------------------------------------------------------- links */
+
+  .nav-link {
+    position: relative;
+    display: inline-block;
+    padding-block: 0.25rem;
+    font-size: 0.875rem;
+    font-weight: 500;
+    color: var(--muted);
+    transition: color var(--duration-fast) var(--ease-standard);
+  }
+
+  .nav-link::after {
+    content: '';
+    position: absolute;
+    inset-inline: 0;
+    bottom: 0;
+    height: 1px;
+    background-color: var(--accent);
+    transform: scaleX(0);
+    transform-origin: left center;
+    transition: transform var(--duration-fast) var(--ease-standard);
+  }
+
+  .nav-link:hover,
+  .nav-link:focus-visible {
+    color: var(--foreground);
+  }
+
+  .nav-link:hover::after,
+  .nav-link:focus-visible::after {
+    transform: scaleX(1);
+  }
+
+  .footer-link {
+    width: fit-content;
+    font-size: 0.875rem;
+    color: var(--muted);
+    transition: color var(--duration-fast) var(--ease-standard);
+  }
+
+  .footer-link:hover {
+    color: var(--foreground);
+  }
+
+  .contact-link {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.75rem;
+    width: fit-content;
+    max-width: 100%;
+    padding: 1rem 1.25rem;
+    border: 1px solid var(--border);
+    background-color: var(--surface);
+    color: var(--foreground);
+    font-size: 0.875rem;
+    font-weight: 500;
+    transition:
+      border-color var(--duration-fast) var(--ease-standard),
+      color var(--duration-fast) var(--ease-standard);
+  }
+
+  .contact-link:hover {
+    border-color: var(--primary);
+    color: var(--primary);
+  }
+
+  /* ------------------------------------------------------------ cards/tags */
+
+  .project-card {
+    display: flex;
+    flex-direction: column;
+    padding: 1.5rem;
+    border: 1px solid var(--border);
+    background-color: var(--surface);
+    transition:
+      border-color var(--duration-fast) var(--ease-standard),
+      box-shadow var(--duration-base) var(--ease-standard),
+      transform var(--duration-base) var(--ease-standard);
+  }
+
+  .project-card:hover,
+  .project-card:focus-within {
+    border-color: color-mix(in oklab, var(--primary) 55%, var(--border));
+    box-shadow: var(--elevation-lg);
+    transform: translateY(-2px);
+  }
+
+  .tech-tag {
+    display: inline-flex;
+    align-items: center;
+    padding: 0.1875rem 0.4375rem;
+    border: 1px solid var(--border);
+    border-radius: var(--radius-sm);
+    background-color: var(--background);
+    font-family: var(--font-mono);
+    font-size: 0.6875rem;
+    line-height: 1.4;
+    color: var(--muted);
+  }
+
+  /* ------------------------------------------------------------ form field */
+
+  .form-field {
+    display: grid;
+    gap: 0.375rem;
+  }
+
+  .form-field > span {
+    font-size: 0.8125rem;
+    font-weight: 500;
+    color: var(--muted);
+  }
+
+  .form-field small {
+    font-size: 0.75rem;
+    color: var(--danger);
+  }
+
+  .form-field :is(input, textarea, select) {
+    width: 100%;
+    padding: 0.625rem 0.75rem;
+    border: 1px solid var(--border);
+    border-radius: var(--radius-sm);
+    background-color: var(--background);
+    color: var(--foreground);
+    font-size: 0.875rem;
+    transition:
+      border-color var(--duration-fast) var(--ease-standard),
+      box-shadow var(--duration-fast) var(--ease-standard);
+  }
+
+  .form-field :is(input, textarea, select):focus-visible {
+    border-color: var(--accent);
+  }
+
+  .form-field :is(input, textarea, select)[aria-invalid='true'] {
+    border-color: var(--danger);
+  }
+
+  .form-field :is(input, textarea, select)[aria-invalid='true']:focus-visible {
+    outline-color: var(--danger);
+  }
+
+  /* ------------------------------------------------- decorative backdrops */
+
+  /* Hero technical grid — hairline blueprint grid fading out downward */
+  .hero-grid {
+    background-image:
+      linear-gradient(to right, var(--grid-line) 1px, transparent 1px),
+      linear-gradient(to bottom, var(--grid-line) 1px, transparent 1px);
+    background-size: 72px 72px;
+    -webkit-mask-image: radial-gradient(ellipse 90% 70% at 50% 0%, #000 30%, transparent 78%);
+    mask-image: radial-gradient(ellipse 90% 70% at 50% 0%, #000 30%, transparent 78%);
+  }
+
+  /* Portrait placeholder — subtle horizontal scan lines */
+  .portrait-lines {
+    background-image: repeating-linear-gradient(
+      to bottom,
+      var(--grid-line) 0,
+      var(--grid-line) 1px,
+      transparent 1px,
+      transparent 8px
+    );
+  }
+}

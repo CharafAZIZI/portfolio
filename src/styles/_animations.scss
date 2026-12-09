@@ -1,0 +1,63 @@
+/* ============================================================================
+   MIDNIGHT BLUE — TECH PREMIUM · Motion
+   ----------------------------------------------------------------------------
+   Motion tokens, two restrained entrance animations and reduced-motion
+   handling. Motion is opt-in (animate-fade-up / animate-fade-in) and always
+   disabled for users who prefer reduced motion.
+   ========================================================================== */
+
+/* Motion defaults for Tailwind's transition-* utility family: `transition`
+   resolves to 220ms with the standard easing curve. */
+@theme {
+  --default-transition-duration: var(--duration-base);
+  --default-transition-timing-function: var(--ease-standard);
+
+  /* Entrance animations — opacity + 14px lift, nothing else */
+  --animate-fade-up: fade-up 560ms var(--ease-emphasized) both;
+  --animate-fade-in: fade-in 400ms var(--ease-standard) both;
+}
+
+@keyframes fade-up {
+  from {
+    opacity: 0;
+    transform: translate3d(0, 14px, 0);
+  }
+
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+@keyframes fade-in {
+  from {
+    opacity: 0;
+  }
+
+  to {
+    opacity: 1;
+  }
+}
+
+/* Smooth anchor/fragment scrolling, only when motion is welcome */
+@media (prefers-reduced-motion: no-preference) {
+  html {
+    scroll-behavior: smooth;
+  }
+}
+
+/* Reduced motion: neutralise animations, transitions and smooth scrolling */
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto !important;
+  }
+
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
