@@ -5,10 +5,11 @@ import { projects } from '../../core/data/portfolio.data';
 import { ProjectKind } from '../../core/models/portfolio.models';
 import { TranslationService } from '../../core/services/translation.service';
 import { SectionHeadingComponent } from '../../shared/components/section-heading';
+import { RevealDirective } from '../../shared/directives/reveal';
 
 @Component({
   selector: 'app-projects',
-  imports: [SectionHeadingComponent, RouterLink, LucideArrowUpRight],
+  imports: [SectionHeadingComponent, RevealDirective, RouterLink, LucideArrowUpRight],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     <section id="projects" class="section-shell scroll-mt-20">
@@ -16,9 +17,9 @@ import { SectionHeadingComponent } from '../../shared/components/section-heading
         <app-section-heading [eyebrow]="i18n.t('projects.subtitle')" [title]="i18n.t('projects.title')" />
         <div class="grid gap-5 md:grid-cols-2 xl:grid-cols-3">
           @for (project of projects; track project.slug) {
-            <article class="project-card group">
+            <article appReveal [appRevealDelay]="($index % 3) * 90" class="project-card group">
               <div class="mb-6 flex items-start justify-between gap-4">
-                <span class="border border-border px-2.5 py-1 font-mono text-[10px] tracking-wider text-muted uppercase">{{ kindLabel(project.kind) }}</span>
+                <span class="rounded-full border border-border px-2.5 py-1 font-mono text-[10px] tracking-wider text-muted uppercase">{{ kindLabel(project.kind) }}</span>
                 <span class="font-mono text-xs text-muted/60">0{{ $index + 1 }}</span>
               </div>
               <h3 class="font-heading text-2xl font-semibold tracking-tight text-foreground">{{ project.name }}</h3>

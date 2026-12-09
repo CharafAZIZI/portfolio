@@ -39,6 +39,139 @@
   }
 }
 
+/* Gentle portrait reveal — opacity + tiny lift/scale, nothing else */
+@keyframes portrait-in {
+  from {
+    opacity: 0;
+    transform: translate3d(0, 24px, 0) scale(0.97);
+  }
+
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+/* Ambient hero motion — slow drift of the accent glow (transform/opacity only) */
+@keyframes hero-glow-drift {
+  from {
+    opacity: 0.75;
+    transform: translate3d(0, 0, 0) scale(1);
+  }
+
+  to {
+    opacity: 1;
+    transform: translate3d(-6%, 10%, 0) scale(1.18);
+  }
+}
+
+/* Subtle breathing of the blueprint grid */
+@keyframes grid-breathe {
+  from {
+    opacity: 0.6;
+  }
+
+  to {
+    opacity: 1;
+  }
+}
+
+/* ---------------------------------------------------------------------------
+   Hero entrance choreography. Gated behind html.js-motion (added by the inline
+   script in index.html, browser only): SSR HTML and JS-disabled visitors see
+   the hero fully rendered, with no animation.
+   --------------------------------------------------------------------------- */
+html.js-motion .hero-enter {
+  animation: fade-up 640ms var(--ease-emphasized) both;
+  animation-delay: calc(var(--stagger, 0) * 90ms);
+}
+
+html.js-motion .hero-enter.hero-portrait {
+  animation-name: portrait-in;
+  animation-duration: 760ms;
+}
+
+/* Infinite ambient loops only when motion is welcome */
+@media (prefers-reduced-motion: no-preference) {
+  html.js-motion .hero-grid {
+    animation: grid-breathe 9s ease-in-out infinite alternate;
+  }
+
+  html.js-motion .hero-glow {
+    animation: hero-glow-drift 16s ease-in-out infinite alternate;
+  }
+}
+
+/* ---------------------------------------------------------------------------
+   Scroll reveal (appReveal directive). The directive adds `.reveal` only in
+   the browser, and these hiding styles additionally require `html.js-motion`
+   (inline script in index.html) — so SSR HTML and no-JS visitors always see
+   fully visible content. One-shot: the observer disconnects after revealing.
+   --------------------------------------------------------------------------- */
+html.js-motion .reveal {
+  opacity: 0;
+  transform: translate3d(0, 18px, 0);
+}
+
+html.js-motion .reveal.is-revealed {
+  opacity: 1;
+  transform: translate3d(0, 0, 0);
+  transition:
+    opacity var(--duration-slow) var(--ease-emphasized) var(--reveal-delay, 0ms),
+    transform var(--duration-slow) var(--ease-emphasized) var(--reveal-delay, 0ms);
+}
+
+/* Mobile menu open/close — transform + opacity only, no layout shift */
+@keyframes menu-in {
+  from {
+    opacity: 0;
+    transform: translate3d(0, -10px, 0);
+  }
+
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+@keyframes menu-out {
+  from {
+    opacity: 1;
+    transform: none;
+  }
+
+  to {
+    opacity: 0;
+    transform: translate3d(0, -10px, 0);
+  }
+}
+
+/* Theme toggle icon swap — the node is recreated on toggle, so the entrance
+   animation replays on every switch */
+@keyframes icon-in {
+  from {
+    opacity: 0;
+    transform: rotate(-80deg) scale(0.5);
+  }
+
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+html.js-motion #mobile-navigation {
+  animation: menu-in 260ms var(--ease-emphasized) both;
+}
+
+html.js-motion #mobile-navigation.menu-closing {
+  animation: menu-out 180ms var(--ease-standard) both;
+}
+
+html.js-motion .theme-icon {
+  animation: icon-in 320ms var(--ease-emphasized) both;
+}
+
 /* Smooth anchor/fragment scrolling, only when motion is welcome */
 @media (prefers-reduced-motion: no-preference) {
   html {
@@ -59,5 +192,11 @@
     animation-iteration-count: 1 !important;
     transition-duration: 0.01ms !important;
     scroll-behavior: auto !important;
+  }
+
+  /* Never hide content from users who prefer reduced motion */
+  html.js-motion .reveal {
+    opacity: 1;
+    transform: none;
   }
 }

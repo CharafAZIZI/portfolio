@@ -4,16 +4,17 @@ import { LucideArrowLeft, LucideExternalLink } from '@lucide/angular';
 import { projects } from '../../core/data/portfolio.data';
 import { SeoService } from '../../core/services/seo.service';
 import { TranslationService } from '../../core/services/translation.service';
+import { RevealDirective } from '../../shared/directives/reveal';
 
 @Component({
   selector: 'app-project-detail',
-  imports: [RouterLink, LucideArrowLeft, LucideExternalLink],
+  imports: [RouterLink, RevealDirective, LucideArrowLeft, LucideExternalLink],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     @if (project(); as project) {
       <article class="pb-20">
         <header class="border-b border-border bg-surface/40">
-          <div class="site-container py-14 md:py-20">
+          <div appReveal class="site-container py-14 md:py-20">
             <a routerLink="/" fragment="projects" class="inline-flex items-center gap-2 text-sm font-medium text-muted transition-colors hover:text-foreground">
               <svg lucideArrowLeft class="size-4" aria-hidden="true"></svg>{{ i18n.t('nav.projects') }}
             </a>
@@ -29,14 +30,14 @@ import { TranslationService } from '../../core/services/translation.service';
         <div class="site-container grid gap-12 py-14 lg:grid-cols-[1fr_18rem] lg:gap-20">
           <div class="space-y-12">
             @for (section of sections(); track section.title) {
-              <section>
+              <section appReveal [appRevealDelay]="$index * 80">
                 <h2 class="font-heading text-2xl font-semibold text-foreground">{{ section.title }}</h2>
                 <p class="mt-4 leading-8 text-muted">{{ section.body }}</p>
               </section>
             }
 
             @if (project.functionalities.length) {
-              <section>
+              <section appReveal>
                 <h2 class="font-heading text-2xl font-semibold text-foreground">{{ i18n.t('project.functionalities') }}</h2>
                 <ul class="mt-4 space-y-3">
                   @for (item of project.functionalities; track item.en) {
@@ -46,15 +47,15 @@ import { TranslationService } from '../../core/services/translation.service';
               </section>
             }
 
-            <section>
+            <section appReveal>
               <h2 class="font-heading text-2xl font-semibold text-foreground">{{ i18n.t('project.screenshots') }}</h2>
-              <div class="mt-5 grid min-h-56 place-items-center border border-dashed border-border bg-surface/40 p-8 text-center">
+              <div class="mt-5 grid min-h-56 place-items-center rounded-[var(--radius-card)] border border-dashed border-border bg-surface/40 p-8 text-center">
                 <p class="max-w-md text-sm leading-6 text-muted">{{ i18n.t('projects.pending') }}</p>
               </div>
             </section>
           </div>
 
-          <aside class="h-fit border border-border bg-surface p-6 lg:sticky lg:top-28">
+          <aside appReveal [appRevealDelay]="150" class="h-fit rounded-[var(--radius-card)] border border-border bg-surface p-6 lg:sticky lg:top-28">
             <h2 class="font-heading text-sm font-semibold tracking-wide text-foreground uppercase">{{ i18n.t('project.stack') }}</h2>
             @if (project.technologies.length) {
               <ul class="mt-5 flex flex-wrap gap-2">

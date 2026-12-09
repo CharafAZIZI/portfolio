@@ -3,24 +3,25 @@ import { LucideBlocks, LucideBrainCircuit, LucideCode2, LucideNetwork } from '@l
 import { aboutParagraphs } from '../../core/data/portfolio.data';
 import { TranslationService } from '../../core/services/translation.service';
 import { SectionHeadingComponent } from '../../shared/components/section-heading';
+import { RevealDirective } from '../../shared/directives/reveal';
 
 @Component({
   selector: 'app-about',
-  imports: [SectionHeadingComponent, LucideBlocks, LucideBrainCircuit, LucideCode2, LucideNetwork],
+  imports: [SectionHeadingComponent, RevealDirective, LucideBlocks, LucideBrainCircuit, LucideCode2, LucideNetwork],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     <section id="about" class="section-shell scroll-mt-20">
       <div class="site-container">
         <app-section-heading [eyebrow]="i18n.t('about.subtitle')" [title]="i18n.t('about.title')" />
         <div class="grid gap-10 lg:grid-cols-[1.15fr_0.85fr] lg:gap-16">
-          <div class="space-y-5 text-base leading-8 text-muted md:text-lg">
+          <div appReveal class="space-y-5 text-base leading-8 text-muted md:text-lg">
             @for (paragraph of paragraphs; track paragraph.en) {
               <p>{{ i18n.localized(paragraph) }}</p>
             }
           </div>
-          <div class="grid gap-px border border-border bg-border sm:grid-cols-2">
+          <div class="grid gap-px overflow-hidden rounded-[var(--radius-panel)] border border-border bg-border sm:grid-cols-2">
             @for (focus of focusAreas; track focus.title.en) {
-              <div class="bg-surface p-6">
+              <div appReveal [appRevealDelay]="$index * 90" class="bg-surface p-6">
                 @switch (focus.icon) {
                   @case ('code') { <svg lucideCode2 class="mb-5 size-6 text-accent" aria-hidden="true"></svg> }
                   @case ('ai') { <svg lucideBrainCircuit class="mb-5 size-6 text-accent" aria-hidden="true"></svg> }

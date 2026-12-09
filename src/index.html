@@ -22,6 +22,9 @@
     } catch (_) {
       document.documentElement.setAttribute('data-theme', 'dark');
     }
+    // Motion opt-in flag: hide-for-reveal / entrance styles only apply under
+    // this class, so SSR HTML and no-JS visitors always see visible content.
+    document.documentElement.classList.add('js-motion');
   </script>
 </head>
 <body>

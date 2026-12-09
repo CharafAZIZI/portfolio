@@ -3,19 +3,20 @@ import { LucideMapPin } from '@lucide/angular';
 import { experiences } from '../../core/data/portfolio.data';
 import { TranslationService } from '../../core/services/translation.service';
 import { SectionHeadingComponent } from '../../shared/components/section-heading';
+import { RevealDirective } from '../../shared/directives/reveal';
 
 @Component({
   selector: 'app-experience',
-  imports: [SectionHeadingComponent, LucideMapPin],
+  imports: [SectionHeadingComponent, RevealDirective, LucideMapPin],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     <section id="experience" class="section-shell scroll-mt-20 border-y border-border bg-surface/40">
       <div class="site-container">
         <app-section-heading [eyebrow]="i18n.t('experience.subtitle')" [title]="i18n.t('experience.title')" />
-        <div class="relative ml-2 border-l border-border pl-7 md:ml-4 md:pl-12">
+        <div class="timeline-line relative ml-2 pl-7 md:ml-4 md:pl-12">
           @for (experience of experiences; track experience.id) {
-            <article class="relative pb-12 last:pb-0">
-              <span class="absolute top-2 -left-[2.05rem] size-2.5 border-2 border-background bg-primary md:-left-[3.3rem]" aria-hidden="true"></span>
+            <article appReveal [appRevealDelay]="$index * 90" class="relative pb-12 last:pb-0">
+              <span class="timeline-dot absolute top-2 -left-[2.05rem] size-2.5 border-2 border-background bg-primary md:-left-[3.3rem]" aria-hidden="true"></span>
               <div class="grid gap-5 lg:grid-cols-[15rem_1fr] lg:gap-10">
                 <div>
                   <p class="font-mono text-xs leading-5 tracking-wide text-accent">{{ i18n.localized(experience.period) }}</p>

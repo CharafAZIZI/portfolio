@@ -5,19 +5,20 @@ import { portfolioConfig } from '../../core/config/portfolio.config';
 import { githubProfileUrl, linkedInProfileUrl, portraitImageUrl } from '../../core/data/portfolio.data';
 import { TranslationService } from '../../core/services/translation.service';
 import { SectionHeadingComponent } from '../../shared/components/section-heading';
+import { RevealDirective } from '../../shared/directives/reveal';
 
 @Component({
   selector: 'app-business-card',
-  imports: [SectionHeadingComponent, NgOptimizedImage, LucideDownload, LucideExternalLink, LucideMapPin, LucideQrCode],
+  imports: [SectionHeadingComponent, RevealDirective, NgOptimizedImage, LucideDownload, LucideExternalLink, LucideMapPin, LucideQrCode],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     <section class="section-shell border-y border-border bg-surface/40">
       <div class="site-container">
         <app-section-heading [eyebrow]="i18n.t('card.subtitle')" [title]="i18n.t('card.title')" />
-        <div class="mx-auto grid max-w-4xl overflow-hidden border border-border bg-background shadow-2xl shadow-black/10 md:grid-cols-[1fr_13rem]">
+        <div appReveal class="mx-auto grid max-w-4xl overflow-hidden rounded-[var(--radius-panel)] border border-border bg-background shadow-2xl shadow-black/10 md:grid-cols-[1fr_13rem]">
           <div class="p-7 md:p-10">
             <div class="flex items-center gap-5">
-              <img [ngSrc]="portraitImageUrl" [alt]="i18n.t('hero.portraitAlt')" width="96" height="96" class="size-16 shrink-0 border border-primary/50 bg-surface object-cover" />
+              <img [ngSrc]="portraitImageUrl" [alt]="i18n.t('hero.portraitAlt')" width="96" height="96" class="size-16 shrink-0 rounded-full border border-primary/50 bg-surface object-cover" />
               <div>
                 <h3 class="font-heading text-2xl font-semibold text-foreground">Charaf Azizi</h3>
                 <p class="mt-1 text-sm text-primary">Software Engineer · Full Stack · AI</p>
@@ -34,7 +35,7 @@ import { SectionHeadingComponent } from '../../shared/components/section-heading
           <div class="grid place-items-center border-t border-border bg-surface p-7 md:border-t-0 md:border-l">
             <div class="text-center">
               @if (qrCodeDataUrl()) {
-                <img [src]="qrCodeDataUrl()" [alt]="i18n.t('card.qrAlt')" class="size-40" width="160" height="160" />
+                <img [src]="qrCodeDataUrl()" [alt]="i18n.t('card.qrAlt')" class="size-40 rounded-[var(--radius-control)] border border-border" width="160" height="160" />
                 <p class="mt-4 max-w-40 text-xs break-all text-muted">{{ publicUrl }}</p>
               } @else {
                 <svg lucideQrCode class="mx-auto size-20 text-muted/50" aria-hidden="true"></svg>

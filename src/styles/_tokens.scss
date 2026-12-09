@@ -52,12 +52,28 @@
   --selection-bg: color-mix(in oklab, var(--accent) 26%, transparent);
   --grid-line: color-mix(in oklab, var(--border) 70%, transparent);
 
+  /* Radius scale — one consistent, softly-rounded corner system.
+     Theme-independent, so declared once for both palettes. */
+  --radius-control: 0.625rem;
+  --radius-card: 1rem;
+  --radius-panel: 1.5rem;
+  --radius-pill: 999px;
+
+  /* Accent glow + signature gradient — the midnight-blue light.
+     color-mix resolves against the active theme's accent/primary. */
+  --glow-primary: color-mix(in oklab, var(--primary) 26%, transparent);
+  --glow-accent: color-mix(in oklab, var(--accent) 15%, transparent);
+  --accent-gradient: linear-gradient(120deg, var(--primary) 0%, var(--accent) 100%);
+
   /* Elevation — deep midnight-tinted shadow stacks */
   --elevation-sm: 0 1px 2px 0 rgb(2 6 23 / 0.6);
   --elevation-md: 0 4px 10px -2px rgb(2 6 23 / 0.65), 0 2px 4px -3px rgb(2 6 23 / 0.5);
   --elevation-lg: 0 14px 24px -8px rgb(2 6 23 / 0.7), 0 4px 8px -6px rgb(2 6 23 / 0.55);
   --elevation-xl: 0 24px 40px -12px rgb(2 6 23 / 0.75), 0 8px 14px -8px rgb(2 6 23 / 0.6);
   --elevation-2xl: 0 36px 64px -16px rgb(2 6 23 / 0.8);
+  /* Brand-tinted lift used on hover/focus of interactive cards */
+  --elevation-glow: 0 0 0 1px color-mix(in oklab, var(--primary) 38%, transparent),
+    0 16px 40px -12px var(--glow-primary);
 
   /* Layout rhythm */
   --container-width: 80rem;
@@ -105,12 +121,18 @@ html[data-theme='light'] {
   --selection-bg: color-mix(in oklab, var(--accent) 20%, transparent);
   --grid-line: color-mix(in oklab, var(--border) 80%, transparent);
 
+  /* Softer, lighter glows on the bright palette */
+  --glow-primary: color-mix(in oklab, var(--primary) 16%, transparent);
+  --glow-accent: color-mix(in oklab, var(--accent) 12%, transparent);
+
   /* Elevation — slate-tinted, low-opacity shadows for white surfaces */
   --elevation-sm: 0 1px 2px 0 rgb(15 23 42 / 0.06);
   --elevation-md: 0 4px 10px -2px rgb(15 23 42 / 0.08), 0 2px 4px -3px rgb(15 23 42 / 0.06);
   --elevation-lg: 0 14px 24px -8px rgb(15 23 42 / 0.1), 0 4px 8px -6px rgb(15 23 42 / 0.06);
   --elevation-xl: 0 24px 40px -12px rgb(15 23 42 / 0.12), 0 8px 14px -8px rgb(15 23 42 / 0.08);
   --elevation-2xl: 0 36px 64px -16px rgb(15 23 42 / 0.14);
+  --elevation-glow: 0 0 0 1px color-mix(in oklab, var(--primary) 30%, transparent),
+    0 16px 40px -12px var(--glow-primary);
 }
 
 /* ---------------------------------------------------------------------------
@@ -145,6 +167,7 @@ html[data-theme='light'] {
   --shadow-lg: var(--elevation-lg);
   --shadow-xl: var(--elevation-xl);
   --shadow-2xl: var(--elevation-2xl);
+  --shadow-glow: var(--elevation-glow);
 }
 
 /* Typography + fluid display scale. These values are theme-independent, so a

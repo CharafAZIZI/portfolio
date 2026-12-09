@@ -6,10 +6,11 @@ import { githubProfileUrl, linkedInProfileUrl } from '../../core/data/portfolio.
 import { ContactProvider, LocalContactProvider } from '../../core/services/contact-provider';
 import { TranslationService } from '../../core/services/translation.service';
 import { SectionHeadingComponent } from '../../shared/components/section-heading';
+import { RevealDirective } from '../../shared/directives/reveal';
 
 @Component({
   selector: 'app-contact',
-  imports: [SectionHeadingComponent, ReactiveFormsModule, LucideExternalLink, LucideMail, LucideSend],
+  imports: [SectionHeadingComponent, RevealDirective, ReactiveFormsModule, LucideExternalLink, LucideMail, LucideSend],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     <section id="contact" class="section-shell scroll-mt-20">
@@ -20,7 +21,7 @@ import { SectionHeadingComponent } from '../../shared/components/section-heading
           [description]="i18n.t('contact.description')"
         />
         <div class="grid gap-10 lg:grid-cols-[0.65fr_1.35fr] lg:gap-16">
-          <div class="flex flex-col gap-3">
+          <div appReveal class="flex flex-col gap-3">
             <a [href]="githubUrl" target="_blank" rel="noopener noreferrer" class="contact-link">
               <svg lucideExternalLink class="size-5 text-accent"></svg>GitHub / CharafAZIZI
             </a>
@@ -32,7 +33,7 @@ import { SectionHeadingComponent } from '../../shared/components/section-heading
             </a>
           </div>
 
-          <form [formGroup]="form" (ngSubmit)="submit()" class="space-y-5" novalidate>
+          <form appReveal [appRevealDelay]="120" [formGroup]="form" (ngSubmit)="submit()" class="space-y-5" novalidate>
             <div class="grid gap-5 sm:grid-cols-2">
               <label class="form-field">
                 <span>{{ i18n.t('contact.name') }}</span>

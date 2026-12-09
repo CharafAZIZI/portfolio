@@ -115,10 +115,12 @@
     background: transparent;
   }
 
-  /* Accessible focus — one consistent, high-contrast, offset ring everywhere */
+  /* Accessible focus — one consistent, high-contrast, offset ring everywhere.
+     The outline follows each element's border-radius in modern browsers. */
   :focus-visible {
     outline: 2px solid var(--ring);
-    outline-offset: 2px;
+    outline-offset: 3px;
+    border-radius: var(--radius-control);
   }
 
   /* Keep mouse clicks visually quiet after the first keyboard interaction */
