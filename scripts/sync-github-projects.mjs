@@ -25,8 +25,9 @@ const outputPath = path.join(projectRoot, 'src/app/core/data/projects.generated.
 
 const USER = process.env.GITHUB_USER || 'CharafAZIZI';
 const TOKEN = process.env.GITHUB_TOKEN || '';
+// Nothing is excluded by default: the portfolio repository itself is a project.
 const EXCLUDE = new Set(
-  (process.env.GITHUB_EXCLUDE || 'portfolio')
+  (process.env.GITHUB_EXCLUDE || '')
     .split(',')
     .map((value) => value.trim().toLowerCase())
     .filter(Boolean),

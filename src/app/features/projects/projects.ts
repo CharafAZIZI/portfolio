@@ -26,7 +26,9 @@ import { SpotlightDirective } from '../../shared/directives/spotlight';
                 <span class="font-mono text-xs text-muted/60">0{{ $index + 1 }}</span>
               </div>
               <h3 class="font-heading text-2xl font-semibold tracking-tight text-foreground">{{ project.name }}</h3>
-              <p class="mt-4 flex-1 text-sm leading-6 text-muted">{{ i18n.localized(project.summary) }}</p>
+              @if (i18n.localized(project.summary)) {
+                <p class="mt-4 flex-1 text-sm leading-6 text-muted">{{ i18n.localized(project.summary) }}</p>
+              }
               @if (project.verificationPending) {
                 <p class="mt-4 border-l-2 border-accent/60 pl-3 text-xs leading-5 text-muted">{{ i18n.t('projects.caseStudySoon') }}</p>
               }

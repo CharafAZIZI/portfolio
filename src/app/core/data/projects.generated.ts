@@ -8,6 +8,22 @@ import type { Project } from '../models/portfolio.models';
  */
 export const generatedProjects: readonly Project[] = [
   {
+    slug: "portfolio",
+    name: "Portfolio",
+    kind: "unverified",
+    summary: {"en":"","fr":""},
+    introduction: {"en":"","fr":""},
+    problem: {"en":"Detailed case study coming soon.","fr":"Étude de cas détaillée bientôt disponible."},
+    solution: {"en":"Detailed case study coming soon.","fr":"Étude de cas détaillée bientôt disponible."},
+    architecture: {"en":"Detailed case study coming soon.","fr":"Étude de cas détaillée bientôt disponible."},
+    functionalities: [],
+    challenges: [],
+    technologies: ["TypeScript"],
+    screenshots: [],
+    githubUrl: "https://github.com/CharafAZIZI/portfolio",
+    verificationPending: true,
+  },
+  {
     slug: "trip-plan-project",
     name: "Trip Plan Project",
     kind: "unverified",

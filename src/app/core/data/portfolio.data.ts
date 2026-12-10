@@ -1,5 +1,6 @@
 import { Education, Experience, LocalizedText, Project, SkillCategory } from '../models/portfolio.models';
 import { generatedProjects } from './projects.generated';
+import { withEditorial } from './project-editorial';
 
 export const aboutParagraphs: readonly LocalizedText[] = [
   {
@@ -107,7 +108,8 @@ export const experiences: readonly Experience[] = [
   },
 ];
 
-export const projects: readonly Project[] = generatedProjects;
+/** GitHub-imported projects, enriched with the curated case-study text. */
+export const projects: readonly Project[] = generatedProjects.map(withEditorial);
 
 export const skillCategories: readonly SkillCategory[] = [
   {
