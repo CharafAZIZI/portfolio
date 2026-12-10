@@ -1,13 +1,15 @@
 import { ChangeDetectionStrategy, Component, inject } from '@angular/core';
 import { LucideBlocks, LucideBrainCircuit, LucideCode2, LucideDownload, LucideEye, LucideNetwork } from '@lucide/angular';
-import { aboutParagraphs, cvDocumentUrl } from '../../core/data/portfolio.data';
+import { TranslationKey } from '../../core/i18n/translations';
+import { aboutParagraphs, cvDocumentUrl, experiences, projects, skillCategories } from '../../core/data/portfolio.data';
 import { TranslationService } from '../../core/services/translation.service';
 import { SectionHeadingComponent } from '../../shared/components/section-heading';
 import { RevealDirective } from '../../shared/directives/reveal';
+import { StatCounterComponent } from '../../shared/components/stat-counter';
 
 @Component({
   selector: 'app-about',
-  imports: [SectionHeadingComponent, RevealDirective, LucideBlocks, LucideBrainCircuit, LucideCode2, LucideDownload, LucideEye, LucideNetwork],
+  imports: [SectionHeadingComponent, RevealDirective, StatCounterComponent, LucideBlocks, LucideBrainCircuit, LucideCode2, LucideDownload, LucideEye, LucideNetwork],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     <section id="about" class="section-shell scroll-mt-20">
@@ -19,23 +21,67 @@ import { RevealDirective } from '../../shared/directives/reveal';
               <p>{{ i18n.localized(paragraph) }}</p>
             }
           </div>
-          <div class="grid gap-px overflow-hidden rounded-[var(--radius-panel)] border border-border bg-border sm:grid-cols-2">
-            @for (focus of focusAreas; track focus.title.en) {
-              <div appReveal [appRevealDelay]="$index * 90" class="bg-surface p-6">
-                @switch (focus.icon) {
-                  @case ('code') { <svg lucideCode2 class="mb-5 size-6 text-accent" aria-hidden="true"></svg> }
-                  @case ('ai') { <svg lucideBrainCircuit class="mb-5 size-6 text-accent" aria-hidden="true"></svg> }
-                  @case ('architecture') { <svg lucideBlocks class="mb-5 size-6 text-accent" aria-hidden="true"></svg> }
-                  @case ('systems') { <svg lucideNetwork class="mb-5 size-6 text-accent" aria-hidden="true"></svg> }
-                }
-                <h3 class="font-heading text-base font-semibold text-foreground">{{ i18n.localized(focus.title) }}</h3>
-                <p class="mt-2 text-sm leading-6 text-muted">{{ i18n.localized(focus.description) }}</p>
+          <div appReveal [appRevealDelay]="120" class="about-photo">
+            <div class="portrait-glow" aria-hidden="true"></div>
+            <div class="portrait-frame">
+              <div class="portrait-inner aspect-[4/5]">
+                <picture>
+                  <source
+                    type="image/avif"
+                    srcset="images/charaf-azizi-portrait-400.avif 400w, images/charaf-azizi-portrait-800.avif 800w, images/charaf-azizi-portrait-1200.avif 1200w"
+                    sizes="(min-width: 1024px) 320px, 85vw"
+                  />
+                  <source
+                    type="image/webp"
+                    srcset="images/charaf-azizi-portrait-400.webp 400w, images/charaf-azizi-portrait-800.webp 800w, images/charaf-azizi-portrait-1200.webp 1200w"
+                    sizes="(min-width: 1024px) 320px, 85vw"
+                  />
+                  <img
+                    src="images/charaf-azizi-portrait-800.jpg"
+                    [alt]="i18n.t('hero.portraitAlt')"
+                    width="800"
+                    height="800"
+                    sizes="(min-width: 1024px) 320px, 85vw"
+                    class="size-full object-cover"
+                  />
+                </picture>
+                <span class="portrait-chip">
+                  <span class="size-2 shrink-0 rounded-full bg-accent" aria-hidden="true"></span>
+                  {{ i18n.t('common.location') }}
+                </span>
               </div>
-            }
+            </div>
           </div>
         </div>
 
-        <div appReveal class="mt-12 flex flex-wrap gap-3">
+        <div appReveal class="about-stats">
+          @for (stat of stats; track stat.labelKey) {
+            <div class="stat-item">
+              <app-stat-counter [value]="stat.value" />
+              <span class="stat-label">{{ i18n.t(stat.labelKey) }}</span>
+            </div>
+          }
+        </div>
+
+        <!-- Focus areas as horizontal boxes, below the counters -->
+        <div class="focus-grid">
+          @for (focus of focusAreas; track focus.title.en) {
+            <div appReveal [appRevealDelay]="$index * 80" class="focus-card">
+              <span class="focus-icon">
+                @switch (focus.icon) {
+                  @case ('code') { <svg lucideCode2 class="size-5" aria-hidden="true"></svg> }
+                  @case ('ai') { <svg lucideBrainCircuit class="size-5" aria-hidden="true"></svg> }
+                  @case ('architecture') { <svg lucideBlocks class="size-5" aria-hidden="true"></svg> }
+                  @case ('systems') { <svg lucideNetwork class="size-5" aria-hidden="true"></svg> }
+                }
+              </span>
+              <h3 class="font-heading text-base font-semibold text-foreground">{{ i18n.localized(focus.title) }}</h3>
+              <p class="mt-2 text-sm leading-6 text-muted">{{ i18n.localized(focus.description) }}</p>
+            </div>
+          }
+        </div>
+
+        <div class="mt-12 flex flex-wrap justify-center gap-3">
           <a [href]="cvDocumentUrl" download="CV_Azizi_Charaf.pdf" class="button-primary">
             <svg lucideDownload class="size-4" aria-hidden="true"></svg>{{ i18n.t('nav.downloadCv') }}
           </a>
@@ -51,6 +97,14 @@ export class AboutComponent {
   readonly i18n = inject(TranslationService);
   readonly paragraphs = aboutParagraphs;
   readonly cvDocumentUrl = cvDocumentUrl;
+  /** All values derive from portfolio.data.ts — nothing invented. */
+  readonly stats: readonly { value: number; labelKey: TranslationKey }[] = [
+    { value: projects.length, labelKey: 'about.statProjects' },
+    { value: experiences.length, labelKey: 'about.statInternships' },
+    { value: skillCategories.reduce((total, category) => total + category.skills.length, 0), labelKey: 'about.statTechnologies' },
+    // The biography states "fifth-year Computer Engineering student".
+    { value: 5, labelKey: 'about.statYear' },
+  ];
   readonly focusAreas = [
     {
       icon: 'code',

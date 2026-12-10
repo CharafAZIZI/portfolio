@@ -76,12 +76,12 @@
   }
 }
 
-/* Pointer-follow tilt for the hero portrait. The appTilt directive sets the
-   --tilt-x/--tilt-y variables in the browser; the maximum tilt is ±6deg.
-   Hover-capable, motion-friendly devices only. */
+/* Pointer-follow tilt for any surface (business card). The appTilt directive
+   sets the --tilt-x/--tilt-y variables in the browser; the maximum tilt is
+   ±6deg. Hover-capable, motion-friendly devices only. */
 @media (hover: hover) and (prefers-reduced-motion: no-preference) {
-  .portrait-tilt {
-    transform: perspective(900px) rotateX(var(--tilt-x, 0deg)) rotateY(var(--tilt-y, 0deg));
+  .tilt-surface {
+    transform: perspective(1200px) rotateX(var(--tilt-x, 0deg)) rotateY(var(--tilt-y, 0deg));
     transition: transform var(--duration-fast) var(--ease-standard);
   }
 }
@@ -107,6 +107,90 @@
 
   50% {
     transform: translate3d(0, 0.375rem, 0);
+  }
+}
+
+/* Gentle rising float for the About photo (transform only) */
+@keyframes photo-float {
+  from {
+    transform: translate3d(0, 0.375rem, 0);
+  }
+
+  to {
+    transform: translate3d(0, -0.375rem, 0);
+  }
+}
+
+/* Gentle float for the hero stack badges */
+@keyframes float-badge {
+  0%,
+  100% {
+    transform: translate3d(0, 0, 0);
+  }
+
+  50% {
+    transform: translate3d(0, -0.5rem, 0);
+  }
+}
+
+/* Slow breathing of the hero decorative orb (opacity only) */
+@keyframes orb-pulse {
+  from {
+    opacity: 0.55;
+  }
+
+  to {
+    opacity: 1;
+  }
+}
+
+/* Slow rotation of the orbit ring (transform only) */
+@keyframes spin-slow {
+  from {
+    transform: rotate(0deg);
+  }
+
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+/* Gentle breathing of the central brand mark (transform only) */
+@keyframes logo-breathe {
+  from {
+    transform: scale(1);
+  }
+
+  to {
+    transform: scale(1.045);
+  }
+}
+
+/* Light band sweeping across the business card on hover (transform only) */
+@keyframes sheen-sweep {
+  0% {
+    opacity: 0;
+    transform: translate3d(0, 0, 0);
+  }
+
+  15% {
+    opacity: 1;
+  }
+
+  100% {
+    opacity: 0;
+    transform: translate3d(320%, 0, 0);
+  }
+}
+
+/* Slow ambient halo breathing behind the business card (opacity only) */
+@keyframes halo-pulse {
+  from {
+    opacity: 0.25;
+  }
+
+  to {
+    opacity: 0.5;
   }
 }
 
@@ -146,6 +230,19 @@
 
   to {
     transform: rotate(360deg);
+  }
+}
+
+/* QR code reveal pop (opacity/transform only) */
+@keyframes qr-pop {
+  from {
+    opacity: 0;
+    transform: scale(0.8);
+  }
+
+  to {
+    opacity: 1;
+    transform: none;
   }
 }
 

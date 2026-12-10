@@ -1,4 +1,5 @@
 const en = {
+  'nav.home': 'Home',
   'nav.about': 'About',
   'nav.experience': 'Experience',
   'nav.projects': 'Projects',
@@ -22,6 +23,10 @@ const en = {
   'hero.scrollCue': 'Scroll to explore',
   'about.title': 'Engineering useful, thoughtful software.',
   'about.subtitle': 'About',
+  'about.statProjects': 'Projects delivered',
+  'about.statInternships': 'Internships completed',
+  'about.statTechnologies': 'Technologies',
+  'about.statYear': 'Year of study',
   'experience.title': 'Professional experience',
   'experience.subtitle': 'Experience',
   'projects.title': 'Selected engineering work',
@@ -87,6 +92,7 @@ const en = {
 export type TranslationKey = keyof typeof en;
 
 const fr: Record<TranslationKey, string> = {
+  'nav.home': 'Accueil',
   'nav.about': 'À propos',
   'nav.experience': 'Expérience',
   'nav.projects': 'Projets',
@@ -110,6 +116,10 @@ const fr: Record<TranslationKey, string> = {
   'hero.scrollCue': 'Faites défiler pour explorer',
   'about.title': 'Concevoir des logiciels utiles et rigoureux.',
   'about.subtitle': 'À propos',
+  'about.statProjects': 'Projets réalisés',
+  'about.statInternships': 'Stages effectués',
+  'about.statTechnologies': 'Technologies',
+  'about.statYear': 'Année d’études',
   'experience.title': 'Expérience professionnelle',
   'experience.subtitle': 'Expérience',
   'projects.title': 'Projets d’ingénierie sélectionnés',

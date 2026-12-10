@@ -7,12 +7,13 @@ import { TranslationService } from '../../core/services/translation.service';
 import { SectionHeadingComponent } from '../../shared/components/section-heading';
 import { RevealDirective } from '../../shared/directives/reveal';
 import { SpotlightDirective } from '../../shared/directives/spotlight';
+import { TiltDirective } from '../../shared/directives/tilt';
 import { GithubIconComponent } from '../../shared/components/icons/github-icon';
 import { LinkedinIconComponent } from '../../shared/components/icons/linkedin-icon';
 
 @Component({
   selector: 'app-business-card',
-  imports: [SectionHeadingComponent, RevealDirective, SpotlightDirective, GithubIconComponent, LinkedinIconComponent, LucideDownload, LucideMapPin],
+  imports: [SectionHeadingComponent, RevealDirective, SpotlightDirective, TiltDirective, GithubIconComponent, LinkedinIconComponent, LucideDownload, LucideMapPin],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     <section class="hairline-y section-shell relative bg-surface/40">
@@ -21,12 +22,15 @@ import { LinkedinIconComponent } from '../../shared/components/icons/linkedin-ic
         <div
           appReveal
           appSpotlight
-          class="spotlight-card mx-auto grid max-w-4xl overflow-hidden rounded-[var(--radius-panel)] border border-border bg-background shadow-2xl shadow-black/10"
+          appTilt
+          class="spotlight-card tilt-surface sheen-card mx-auto grid max-w-4xl overflow-hidden rounded-[var(--radius-panel)] border border-border bg-background shadow-2xl shadow-black/10"
           [class.md:grid-cols-[1fr_13rem]]="hasPublicUrl"
         >
+          <!-- Ambient halo behind the card (opacity-only breathing) -->
+          <div class="business-card-halo" aria-hidden="true"></div>
           <div class="p-7 md:p-10">
             <div class="flex items-center gap-5">
-              <picture class="size-16 shrink-0 overflow-hidden rounded-full border border-primary/50 bg-surface">
+              <picture class="business-card-photo size-16 shrink-0 overflow-hidden rounded-full border border-primary/50 bg-surface">
                 <source type="image/avif" srcset="images/charaf-azizi-portrait-400.avif" sizes="64px" />
                 <source type="image/webp" srcset="images/charaf-azizi-portrait-400.webp" sizes="64px" />
                 <img
@@ -57,7 +61,7 @@ import { LinkedinIconComponent } from '../../shared/components/icons/linkedin-ic
             <div class="grid place-items-center border-t border-border bg-surface p-7 md:border-t-0 md:border-l">
               <div class="text-center">
                 @if (qrCodeDataUrl()) {
-                  <img [src]="qrCodeDataUrl()" [alt]="i18n.t('card.qrAlt')" class="size-40 rounded-[var(--radius-control)] border border-border" width="160" height="160" />
+                  <img [src]="qrCodeDataUrl()" [alt]="i18n.t('card.qrAlt')" class="card-qr-pop size-40 rounded-[var(--radius-control)] border border-border" width="160" height="160" />
                   <p class="mt-4 max-w-40 text-xs break-all text-muted">{{ publicUrl }}</p>
                 } @else {
                   <!-- Space reserved until the browser generates the QR code (no layout shift). -->

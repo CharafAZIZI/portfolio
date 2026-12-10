@@ -28,7 +28,7 @@ import { TranslationService } from '../core/services/translation.service';
           </span>
         </a>
 
-        <div class="hidden items-center gap-6 lg:flex">
+        <div class="hidden items-center gap-4 lg:flex xl:gap-6">
           @for (item of navItems; track item.fragment) {
             <a
               [routerLink]="['/']"
@@ -115,6 +115,7 @@ export class NavbarComponent {
   private readonly destroyRef = inject(DestroyRef);
   private readonly menuToggle = viewChild<ElementRef<HTMLButtonElement>>('menuToggle');
   readonly navItems = [
+    { fragment: 'hero', label: 'nav.home' },
     { fragment: 'about', label: 'nav.about' },
     { fragment: 'experience', label: 'nav.experience' },
     { fragment: 'projects', label: 'nav.projects' },

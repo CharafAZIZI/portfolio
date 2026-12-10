@@ -3,16 +3,18 @@ import { RouterLink } from '@angular/router';
 import { LucideArrowRight, LucideCalendarDays, LucideMapPin } from '@lucide/angular';
 import { githubProfileUrl, linkedInProfileUrl } from '../../core/data/portfolio.data';
 import { TranslationService } from '../../core/services/translation.service';
-import { TiltDirective } from '../../shared/directives/tilt';
 import { GithubIconComponent } from '../../shared/components/icons/github-icon';
 import { LinkedinIconComponent } from '../../shared/components/icons/linkedin-icon';
+import { TechIconComponent } from '../../shared/components/icons/tech-icon';
+
+const HERO_STACK = ['Angular', 'Spring Boot', 'ASP.NET Core', 'Python'] as const;
 
 @Component({
   selector: 'app-hero',
-  imports: [RouterLink, TiltDirective, GithubIconComponent, LinkedinIconComponent, LucideArrowRight, LucideCalendarDays, LucideMapPin],
+  imports: [RouterLink, GithubIconComponent, LinkedinIconComponent, TechIconComponent, LucideArrowRight, LucideCalendarDays, LucideMapPin],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
-    <section class="relative overflow-hidden border-b border-border">
+    <section id="hero" class="relative overflow-hidden border-b border-border">
       <div class="hero-grid absolute inset-0" aria-hidden="true"></div>
       <div class="hero-glow absolute" aria-hidden="true"></div>
       <div class="site-container relative grid min-h-[calc(100svh-4.5rem)] items-center gap-14 py-16 lg:grid-cols-[1.35fr_0.65fr] lg:py-24">
@@ -51,44 +53,28 @@ import { LinkedinIconComponent } from '../../shared/components/icons/linkedin-ic
           </div>
         </div>
 
-        <div class="hero-enter hero-portrait relative mx-auto w-full max-w-[17rem] lg:mx-0" style="--stagger: 3">
-          <div appTilt class="portrait-tilt relative">
-            <div class="portrait-glow" aria-hidden="true"></div>
-            <div class="portrait-frame">
-              <div class="portrait-inner aspect-[4/5]">
-                <picture>
-                  <source
-                    type="image/avif"
-                    srcset="images/charaf-azizi-portrait-400.avif 400w, images/charaf-azizi-portrait-800.avif 800w, images/charaf-azizi-portrait-1200.avif 1200w"
-                    sizes="(min-width: 1024px) 272px, 85vw"
-                  />
-                  <source
-                    type="image/webp"
-                    srcset="images/charaf-azizi-portrait-400.webp 400w, images/charaf-azizi-portrait-800.webp 800w, images/charaf-azizi-portrait-1200.webp 1200w"
-                    sizes="(min-width: 1024px) 272px, 85vw"
-                  />
-                  <img
-                    src="images/charaf-azizi-portrait-800.jpg"
-                    [alt]="i18n.t('hero.portraitAlt')"
-                    width="800"
-                    height="800"
-                    sizes="(min-width: 1024px) 272px, 85vw"
-                    fetchpriority="high"
-                    class="size-full object-cover"
-                  />
-                </picture>
-                <span class="portrait-chip">
-                  <span class="size-2 shrink-0 rounded-full bg-accent" aria-hidden="true"></span>
-                  {{ i18n.t('hero.availability') }}
-                </span>
-              </div>
-            </div>
+        <!-- Floating stack badges around the animated brand mark (no photo) -->
+        <div class="hero-enter hero-orbit relative mx-auto hidden aspect-square w-full max-w-[22rem] md:block lg:mx-0" style="--stagger: 3" aria-hidden="true">
+          <div class="orbit-glow"></div>
+          <div class="orbit-ring"></div>
+          <div class="orbit-logo">
+            <svg viewBox="0 0 32 32" fill="none" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M13 11.5A5.5 5.5 0 1 0 13 20.5" />
+              <path d="M17.4 22 20.6 10 23.8 22" />
+              <path d="M18.7 17.8h3.8" />
+            </svg>
           </div>
+          <span class="orbit-badge orbit-badge-1"><app-tech-icon [name]="HERO_STACK[0]"></app-tech-icon>{{ HERO_STACK[0] }}</span>
+          <span class="orbit-badge orbit-badge-2"><app-tech-icon [name]="HERO_STACK[1]"></app-tech-icon>{{ HERO_STACK[1] }}</span>
+          <span class="orbit-badge orbit-badge-3"><app-tech-icon [name]="HERO_STACK[2]"></app-tech-icon>ASP.NET</span>
+          <span class="orbit-badge orbit-badge-4"><app-tech-icon [name]="HERO_STACK[3]"></app-tech-icon>{{ HERO_STACK[3] }}</span>
         </div>
       </div>
       <div class="hero-enter absolute inset-x-0 bottom-6 z-10 flex justify-center" style="--stagger: 6" aria-hidden="true">
         <span class="scroll-cue">
-          <span class="scroll-cue-dot"></span>
+          <span class="scroll-mouse">
+            <span class="scroll-wheel"></span>
+          </span>
           {{ i18n.t('hero.scrollCue') }}
         </span>
       </div>
@@ -99,4 +85,5 @@ export class HeroComponent {
   readonly i18n = inject(TranslationService);
   readonly githubUrl = githubProfileUrl;
   readonly linkedInUrl = linkedInProfileUrl;
+  readonly HERO_STACK = HERO_STACK;
 }
