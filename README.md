@@ -1,188 +1,96 @@
 # Charaf Azizi — Developer Portfolio
 
-Premium bilingual portfolio for **Charaf Azizi**, Software Engineer, Full Stack Developer, and AI enthusiast. Built with Angular 21, standalone components, signals, strict TypeScript, Tailwind CSS, SCSS, SSR/prerendering, and Playwright.
+Personal portfolio of **Charaf Azizi**, Software Engineer and Full Stack Developer based in **Oujda, Morocco**, currently seeking a **six-month final-year (PFE) internship starting February 2027**.
 
-The public location is limited to **Oujda, Morocco**. No street address or private credentials are included.
+The site is fully bilingual (**English / French**), ships with **dark and light themes**, and is built for recruiters: the story, the experience timeline, the case studies, the technical toolkit, and a working contact form — all on a fast, prerendered Angular application.
 
-## Features
+## What you will find
 
-- Original **Midnight Blue — Tech Premium** design system.
-- Complete dark and light themes with system-preference detection, anti-FOUC initialization, and localStorage persistence.
-- English and French content with persisted language selection and localized metadata.
-- Responsive navigation, mobile menu, professional timeline, project cards, project case-study routes, skills, education, and contact sections.
-- Lazy-loaded feature routes and SSR project pages; prerendered home page.
-- Digital business card with downloadable vCard and real QR generation when a public portfolio URL is configured.
-- Reactive contact form with accessible validation and an extensible `ContactProvider` interface.
-- SEO titles/descriptions, Open Graph tags, canonical URL support, favicon, robots file, and environment-based sitemap generation.
-- Accessible focus states, semantic landmarks, keyboard-friendly controls, reduced-motion support, and responsive layouts.
-- Unit tests and reproducible Playwright E2E tests against the production SSR build.
+- **Hero** — profile, availability, and a direct route to the CV (download or read online).
+- **About** — engineering focus areas.
+- **Experience** — professional internships (DSIT Berkane, DEKRA Maroc, DGNTI, Pachalik d'Ahfir) with the real stack of each mission.
+- **Projects** — five case studies with their own pages; details that still await verification are marked "Case study coming soon" rather than invented.
+- **Technical toolkit** — frontend, backend, AI & data, architecture, databases, and DevOps skills.
+- **Education** and a **digital business card** (vCard download; QR code appears once a public URL is configured).
+- **Contact** — a validated form that delivers by email, or opens your mail client as a fallback, plus a copy-to-clipboard address.
 
-> **Content verification:** the CV PDF, real portrait, GitHub, LinkedIn, and public email are integrated. Authentic project screenshots, some project details, and the final deployment URL are still pending. Pending items are explicitly identified in the UI and in `MISSING_INFORMATION.md`; no fabricated replacements are presented as real.
+## Tech stack
 
-## Technologies
+- **Angular 21** — standalone components, signals, OnPush, SSR with prerendered project pages
+- **TypeScript** strict mode
+- **Tailwind CSS 4** + SCSS design tokens (single source of truth in `src/styles/_tokens.scss`)
+- **EmailJS** (browser SDK, no backend) for contact-form delivery, with a mail-client fallback
+- **Lucide** icons + inline brand icons (official simple-icons paths, no extra dependency)
+- **Playwright** end-to-end tests and **Vitest** unit tests
+- Motion is CSS-first (transform/opacity only), respects `prefers-reduced-motion`, and keeps content visible without JavaScript
 
-- Angular 21 standalone APIs and Angular Signals
-- TypeScript strict mode
-- Angular Router with lazy loading and component input binding
-- Angular SSR / prerendering
-- Tailwind CSS 4 with centralized SCSS tokens
-- `@lucide/angular` for interface icons
-- `qrcode` for browser-only QR generation
-- Vitest for unit tests
-- Playwright Test for E2E validation
+## Run it locally
 
-## Screenshots
-
-Actual QA screenshots are stored locally in `artifacts/` and are intentionally not tracked by Git. Current visual coverage includes desktop dark/light, mobile 390 px dark/light, and tablet 768 px dark.
-
-These are application screenshots, not fabricated screenshots of the featured professional projects.
-
-## Requirements
-
-- Node.js 24.x recommended (the project was validated with 24.11.1)
-- npm 11.x
-- Microsoft Edge for the configured Playwright test channel, or adjust `playwright.config.ts` for your installed browser
-
-## Installation
+Requirements: Node.js 24.x and npm 11.x.
 
 ```bash
 npm ci
+npm start            # http://localhost:4200
 ```
 
-## Development
+## Tests
 
 ```bash
-npm start
-```
-
-Open `http://localhost:4200`.
-
-```bash
-npm run watch       # Development build in watch mode
-npm test -- --watch=false
-```
-
-## Production build and SSR server
-
-```bash
+npm test -- --watch=false   # unit tests (Vitest)
 npm run build
-npm run serve:ssr:portfolio
+npm run e2e                 # end-to-end (Playwright, production SSR build)
 ```
 
-The SSR server defaults to port 4000. To choose another port:
+## Configure the contact form (EmailJS)
 
-```bash
-PORT=4201 npm run serve:ssr:portfolio
-```
+Delivery runs through **EmailJS** (browser SDK, no backend). The three values live in a **git-ignored `.env` file**, so they never appear in the repository or in tracked code:
 
-## End-to-end tests
+1. Copy the template: `cp .env.example .env`
+2. Fill in the values from your [EmailJS dashboard](https://dashboard.emailjs.com/):
+   - `EMAILJS_SERVICE_ID` — Email Services → Service ID
+   - `EMAILJS_TEMPLATE_ID` — Email Templates → Template ID (use the `{{name}}`, `{{email}}`, `{{subject}}`, `{{message}}` variables)
+   - `EMAILJS_PUBLIC_KEY` — Account → General → Public Key (safe to publish by design)
+3. Build: `npm run build` — the `prebuild` hook copies `.env` into the generated `src/app/core/config/local.config.ts` (also git-ignored).
 
-Build first, then run the tests:
+Optional: set `PORTFOLIO_URL` in the same file to activate canonical URLs, Open Graph/Twitter images, the QR code, and complete JSON-LD.
 
-```bash
-npm run build
-npm run e2e
-```
-
-Playwright starts the production SSR server on port 4201 automatically. The suite covers:
-
-- Initial rendering and browser errors
-- Theme switching and persistence
-- French translation and language persistence
-- Project details and metadata
-- Contact-form validation and honest local-only feedback
-- Mobile navigation
-- Overflow at 375, 390, 768, 1440, and 1920 px
-- `robots.txt` and `sitemap.xml`
-
-## Configuration
-
-### Public build-time configuration
-
-Angular does **not** automatically expose a generic `.env` file to browser code. Edit `src/app/core/config/portfolio.config.ts` for public values:
-
-- `portfolioUrl`: real deployed origin, used for canonical metadata and QR generation
-- `contactEmail`: optional public email address
-- `contactProvider`: currently `local`; an HTTP provider can implement `ContactProvider`
-- `contactApiUrl`: reserved for a real provider integration
-
-Every frontend-exposed value must be treated as public. Never place API secrets, private tokens, passwords, or email-provider credentials in this file.
-
-`.env`, `.env.example`, and `.env.production.example` document the configuration contract; `.env` itself is git-ignored.
-
-### SSR host allowlist
-
-`angular.json` allows `localhost` and `127.0.0.1` for local SSR. In production, set the real hostname through the server environment:
-
-```bash
-NG_ALLOWED_HOSTS=your-real-domain.example npm run serve:ssr:portfolio
-```
-
-Do not include the protocol or port in `NG_ALLOWED_HOSTS`.
-
-### Sitemap
-
-Generate the sitemap only with a verified deployment URL:
-
-```bash
-PORTFOLIO_URL=https://your-real-domain.example npm run sitemap
-```
-
-The script writes home and project routes to `public/sitemap.xml`. Without `PORTFOLIO_URL`, it intentionally leaves the sitemap empty instead of inventing URLs. Add the resulting absolute sitemap URL to `public/robots.txt` at deployment.
-
-### CV, portrait, and project assets
-
-- Place the verified CV at `reference/CV_Azizi_Charaf.pdf` as the content source.
-- Public downloadable documents belong in `public/documents/`.
-- Authentic project screenshots belong in `public/projects/` or the chosen assets directory and must be referenced only after verification.
-- Do not generate a substitute portrait or fabricated project imagery.
-
-## Project architecture
-
-```text
-src/app/
-  core/
-    config/       # Public build-time configuration
-    data/         # Centralized verified/pending portfolio content
-    i18n/         # Typed EN/FR translations
-    models/       # Strict TypeScript models
-    services/     # Theme, translation, SEO, contact provider
-  features/
-    home/         # Home composition and hero
-    about/
-    experience/
-    projects/     # Cards and /projects/:slug case studies
-    skills/
-    education/
-    contact/
-    business-card/
-  layouts/        # Navbar and footer
-  shared/         # Reusable presentational components
-src/styles/
-  _tokens.scss    # Central design tokens and Tailwind theme mapping
-  _typography.scss
-  _animations.scss
-  _utilities.scss
-public/           # Favicon, robots, sitemap, public assets
-scripts/          # Sitemap generation
-e2e/              # Playwright production E2E suite
-```
+Notes:
+- Until the three values are filled in, the form silently falls back to opening the visitor's mail client.
+- The public key is public by design — for extra safety, restrict it to your domain in **Account → General → Allowlist** once deployed.
+- EmailJS enforces a rate limit of one request per second per browser (the form also applies a 30 s cooldown).
+- On a CI/CD platform, set the same variables as build-time environment variables — they take precedence over `.env`.
 
 ## Deployment
 
-1. Supply the verified content and authentic assets listed in `MISSING_INFORMATION.md`.
-2. Set public build-time values in `src/app/core/config/portfolio.config.ts`.
-3. Set `NG_ALLOWED_HOSTS` to the real hostname.
-4. Generate the sitemap using the real `PORTFOLIO_URL` and update the robots sitemap line.
-5. Run `npm ci`, `npm run build`, `npm test -- --watch=false`, and `npm run e2e`.
-6. Deploy `dist/portfolio/` to a Node.js host that supports the included Express SSR server, using `node dist/portfolio/server/server.mjs` as the start command.
+Project pages are **prerendered**, so `dist/portfolio/browser/` works on any static host (GitHub Pages, Netlify, Vercel, OVH…). A Node host can also run the included SSR server:
 
-A static-only host is not sufficient for the SSR project-detail routes unless deployment is intentionally changed to prerender every project route.
+```bash
+PORT=4000 node dist/portfolio/server/server.mjs
+```
 
-## Git hygiene
+Before deploying:
 
-- `.env` is ignored; `.env.example` and `.env.production.example` remain trackable.
-- `node_modules`, `dist`, `.angular`, coverage, browser reports, logs, and OS/editor artifacts are ignored.
-- No remote, commit, or push is created by the implementation workflow without explicit approval.
+1. Fill in the EmailJS values above.
+2. Set `portfolioUrl` in `src/app/core/config/portfolio.config.ts` (enables canonical URLs, Open Graph/Twitter images, the QR code, and JSON-LD).
+3. Generate the sitemap with the real URL: `PORTFOLIO_URL=https://your-domain.example npm run sitemap`, then add the absolute sitemap URL to `public/robots.txt`.
+4. Run `npm ci`, `npm run build`, `npm test -- --watch=false`, and `npm run e2e`.
 
-The intended repository destination is `https://github.com/CharafAZIZI/charaf-portfolio`, but its existence is not assumed.
+## Project structure
+
+```text
+src/app/
+  core/       # config, data (single source of content), i18n, models, services
+  features/   # hero, about, experience, projects, skills, education, contact, business card
+  layouts/    # navbar, footer
+  shared/     # reusable components, directives, icons
+src/styles/   # design tokens, typography, motion, utilities
+public/       # CV, portrait variants, favicon, robots.txt, sitemap.xml
+e2e/          # Playwright suite
+scripts/      # sitemap generation, image optimization, QA screenshots
+```
+
+## CI
+
+Every push and pull request on `main` runs `.github/workflows/ci.yml`: install, production build, unit tests, and end-to-end tests on Ubuntu.
+
+© 2026 Charaf Azizi. All rights reserved.

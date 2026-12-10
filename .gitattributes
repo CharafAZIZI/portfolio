@@ -1,0 +1,11 @@
+# Normalize line endings: LF in the repository, per-OS in the working tree.
+* text=auto eol=lf
+
+# Binary assets must never be normalized.
+*.png binary
+*.jpg binary
+*.jpeg binary
+*.webp binary
+*.avif binary
+*.ico binary
+*.pdf binary

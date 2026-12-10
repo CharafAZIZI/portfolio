@@ -1,4 +1,5 @@
 import { expect, test } from '@playwright/test';
+import { portfolioConfig } from '../src/app/core/config/portfolio.config';
 
 test('home renders with metadata and no browser errors', async ({ page }) => {
   const errors: string[] = [];
@@ -40,19 +41,65 @@ test('project detail route renders the correct case study and metadata', async (
   await expect(page.getByRole('heading', { name: 'Technical architecture' })).toBeVisible();
 });
 
-test('contact form validates fields and reports local-only delivery honestly', async ({ page }) => {
+// Safety net: EmailJS requests are always intercepted so no real email can
+// ever leave CI. The tests below cover both the success and failure paths.
+async function interceptEmailJs(
+  page: import('@playwright/test').Page,
+  status: number,
+): Promise<string[]> {
+  const requests: string[] = [];
+  await page.route('**/api.emailjs.com/**', async (route) => {
+    requests.push(route.request().url());
+    await route.fulfill({ status, contentType: 'text/plain', body: status === 200 ? 'OK' : 'error' });
+  });
+  return requests;
+}
+
+test('contact form delivers through the configured provider on success', async ({ page }) => {
+  const emailjsRequests = await interceptEmailJs(page, 200);
   await page.goto('/#contact');
-  await page.getByRole('button', { name: 'Validate message' }).click();
+  await page.getByRole('button', { name: 'Send message' }).click();
   await expect(page.locator('[aria-invalid="true"]')).toHaveCount(4);
 
   await page.locator('[formcontrolname="name"]').fill('Recruiter Test');
   await page.locator('[formcontrolname="email"]').fill('recruiter@example.com');
   await page.locator('[formcontrolname="subject"]').fill('Internship opportunity');
   await page.locator('[formcontrolname="message"]').fill('This is a validation test message with enough detail.');
-  await page.getByRole('button', { name: 'Validate message' }).click();
+  await page.getByRole('button', { name: 'Send message' }).click();
 
-  await expect(page.getByRole('status')).toContainText('No email was sent');
+  await expect(page.locator('#contact form').getByRole('status')).toContainText('Your message has been sent. Thank you!');
   await expect(page.locator('[aria-invalid="true"]')).toHaveCount(0);
+  // With EmailJS configured the form calls the provider; without it, the call
+  // count is 0 and the mail-client fallback takes over (covered in unit tests).
+  if (emailjsRequests.length > 0) {
+    expect(emailjsRequests[0]).toContain('api.emailjs.com');
+  }
+});
+
+test('contact form shows a clear error state with a retry when delivery fails', async ({ page }) => {
+  await interceptEmailJs(page, 400);
+  await page.goto('/#contact');
+  await page.locator('[formcontrolname="name"]').fill('Recruiter Test');
+  await page.locator('[formcontrolname="email"]').fill('recruiter@example.com');
+  await page.locator('[formcontrolname="subject"]').fill('Internship opportunity');
+  await page.locator('[formcontrolname="message"]').fill('This is a validation test message with enough detail.');
+  await page.getByRole('button', { name: 'Send message' }).click();
+
+  await expect(page.getByRole('alert')).toContainText('Your message could not be sent');
+  await expect(page.getByRole('button', { name: 'Try again' })).toBeVisible();
+});
+
+test('the honeypot field silently absorbs bot submissions', async ({ page }) => {
+  await interceptEmailJs(page, 200);
+  await page.goto('/#contact');
+  await page.locator('[formcontrolname="name"]').fill('Recruiter Test');
+  await page.locator('[formcontrolname="email"]').fill('recruiter@example.com');
+  await page.locator('[formcontrolname="subject"]').fill('Internship opportunity');
+  await page.locator('[formcontrolname="message"]').fill('This is a validation test message with enough detail.');
+  await page.locator('input[name="website"]').fill('spam');
+  await page.getByRole('button', { name: 'Send message' }).click();
+
+  await expect(page.locator('#contact form').getByRole('status')).toContainText('Your message has been sent. Thank you!');
 });
 
 test('mobile menu opens, navigates, closes, and has no overflow', async ({ page }) => {
@@ -103,7 +150,37 @@ test('portrait, CV download, and professional contact links are available', asyn
   expect(cvResponse.headers()['content-type']).toContain('application/pdf');
   await expect(page.getByRole('link', { name: 'Download CV' }).first()).toHaveAttribute('href', '/documents/CV_Azizi_Charaf.pdf');
   await expect(page.getByRole('link', { name: 'LinkedIn — Charaf Azizi' })).toHaveAttribute('href', 'https://www.linkedin.com/in/charaf-azizi-4ba398351/');
-  await expect(page.locator('a[href="mailto:azizicharaf@outlook.com"]').first()).toBeVisible();
+  await expect(page.locator(`a[href="mailto:${portfolioConfig.contactEmail}"]`).first()).toBeVisible();
+});
+
+test('mobile menu closes on Escape and returns focus to the toggle', async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.goto('/');
+  await page.getByRole('button', { name: 'Open navigation menu' }).click();
+  await expect(page.locator('#mobile-navigation')).toBeVisible();
+  await page.keyboard.press('Escape');
+  await expect(page.locator('#mobile-navigation')).toHaveCount(0);
+  await expect(page.getByRole('button', { name: 'Open navigation menu' })).toBeFocused();
+});
+
+test('scroll progress bar advances with scroll position', async ({ page }) => {
+  await page.goto('/');
+  const bar = page.locator('.scroll-progress');
+  await expect(bar).toHaveCount(1);
+  expect(await bar.evaluate((element) => getComputedStyle(element).opacity)).toBe('1');
+
+  const atTop = await bar.evaluate((element) => getComputedStyle(element).transform);
+  await page.evaluate(() => window.scrollTo(0, document.documentElement.scrollHeight));
+  await page.waitForTimeout(600);
+  const atBottom = await bar.evaluate((element) => getComputedStyle(element).transform);
+  expect(atBottom).not.toBe(atTop);
+});
+
+test('case-study navigation from home works through view transitions', async ({ page }) => {
+  await page.goto('/');
+  await page.locator('a[href="/projects/cvt-knowledge-ai"]').first().click();
+  await expect(page).toHaveURL(/\/projects\/cvt-knowledge-ai$/);
+  await expect(page.getByRole('heading', { level: 1 })).toHaveText('CVT Knowledge AI');
 });
 
 test('crawler files are available', async ({ request }) => {

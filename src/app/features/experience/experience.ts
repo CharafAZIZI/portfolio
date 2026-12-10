@@ -10,10 +10,10 @@ import { RevealDirective } from '../../shared/directives/reveal';
   imports: [SectionHeadingComponent, RevealDirective, LucideMapPin],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
-    <section id="experience" class="section-shell scroll-mt-20 border-y border-border bg-surface/40">
+    <section id="experience" class="hairline-y section-shell relative scroll-mt-20 bg-surface/40">
       <div class="site-container">
         <app-section-heading [eyebrow]="i18n.t('experience.subtitle')" [title]="i18n.t('experience.title')" />
-        <div class="timeline-line relative ml-2 pl-7 md:ml-4 md:pl-12">
+        <div appReveal class="timeline-line relative ml-2 pl-7 md:ml-4 md:pl-12">
           @for (experience of experiences; track experience.id) {
             <article appReveal [appRevealDelay]="$index * 90" class="relative pb-12 last:pb-0">
               <span class="timeline-dot absolute top-2 -left-[2.05rem] size-2.5 border-2 border-background bg-primary md:-left-[3.3rem]" aria-hidden="true"></span>
@@ -33,7 +33,7 @@ import { RevealDirective } from '../../shared/directives/reveal';
                   </ul>
                   <ul class="mt-5 flex flex-wrap gap-2" [attr.aria-label]="'Technologies'">
                     @for (technology of experience.technologies; track technology) {
-                      <li class="tech-tag">{{ technology }}</li>
+                      <li class="tech-tag" appReveal [appRevealDelay]="$index * 35">{{ technology }}</li>
                     }
                   </ul>
                 </div>

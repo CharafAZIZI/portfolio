@@ -120,6 +120,32 @@
     box-shadow: none;
   }
 
+  /* Small brand-mark lift on hover (transform/opacity only) */
+  .icon-button:hover .brand-icon {
+    transform: translateY(-0.5px) scale(1.08);
+  }
+
+  .brand-icon {
+    display: inline-flex;
+    width: var(--icon-size, 20px);
+    height: var(--icon-size, 20px);
+    transition: transform var(--duration-fast) var(--ease-standard);
+  }
+
+  /* Brand tint on hover/focus — placed after the icon-button/button-secondary/
+     contact-link hover rules so it overrides their default primary tint. */
+  .brand-github:hover,
+  .brand-github:focus-visible {
+    color: var(--foreground);
+    border-color: color-mix(in oklab, var(--foreground) 45%, var(--border));
+  }
+
+  .brand-linkedin:hover,
+  .brand-linkedin:focus-visible {
+    color: var(--brand-linkedin);
+    border-color: color-mix(in oklab, var(--brand-linkedin) 55%, var(--border));
+  }
+
   /* ----------------------------------------------------------------- links */
 
   .nav-link {
@@ -171,31 +197,74 @@
     color: var(--foreground);
   }
 
-  .contact-link {
-    display: inline-flex;
+  /* -------------------------------------------------------- contact cards */
+
+  .contact-card {
+    display: flex;
     align-items: center;
-    gap: 0.75rem;
-    width: fit-content;
-    max-width: 100%;
-    padding: 1rem 1.25rem;
+    gap: 1rem;
+    padding: 0.875rem;
     border: 1px solid var(--border);
     border-radius: var(--radius-control);
     background-color: var(--surface);
     color: var(--foreground);
-    font-size: 0.875rem;
-    font-weight: 500;
     transition:
       border-color var(--duration-fast) var(--ease-standard),
-      color var(--duration-fast) var(--ease-standard),
       box-shadow var(--duration-fast) var(--ease-standard),
       transform var(--duration-fast) var(--ease-standard);
   }
 
-  .contact-link:hover {
-    border-color: var(--primary);
-    color: var(--primary);
+  .contact-card:hover {
+    border-color: color-mix(in oklab, var(--primary) 55%, var(--border));
     box-shadow: var(--elevation-sm);
     transform: translateY(-2px);
+  }
+
+  .contact-card-main {
+    display: flex;
+    flex: 1;
+    align-items: center;
+    gap: 1rem;
+    min-width: 0;
+    color: inherit;
+  }
+
+  .contact-card-icon {
+    display: grid;
+    place-items: center;
+    width: 2.5rem;
+    height: 2.5rem;
+    flex-shrink: 0;
+    border-radius: var(--radius-control);
+    background-color: color-mix(in oklab, var(--accent) 12%, transparent);
+    color: var(--accent);
+  }
+
+  .contact-card-text {
+    display: grid;
+    gap: 0.125rem;
+    min-width: 0;
+  }
+
+  .contact-card-label {
+    font-size: 0.6875rem;
+    font-weight: 600;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    color: var(--muted);
+  }
+
+  .contact-card-value {
+    font-size: 0.875rem;
+    font-weight: 500;
+    overflow-wrap: anywhere;
+  }
+
+  .contact-copy-status {
+    min-height: 1.125rem;
+    padding-inline: 0.25rem;
+    font-size: 0.75rem;
+    color: var(--accent);
   }
 
   /* ------------------------------------------------------------ cards/tags */
@@ -262,6 +331,68 @@
       0 0 14px var(--glow-primary);
   }
 
+  /* Rail draws in with scaleY as the timeline reveals; dots pulse once */
+  html.js-motion .timeline-line::before {
+    transform: scaleY(0);
+    transform-origin: top center;
+  }
+
+  html.js-motion .timeline-line.is-revealed::before {
+    transform: scaleY(1);
+    transition: transform var(--duration-slow) var(--ease-emphasized) var(--reveal-delay, 0ms);
+  }
+
+  html.js-motion .timeline-line .is-revealed .timeline-dot {
+    animation: dot-pulse 620ms var(--ease-emphasized) both;
+  }
+
+  /* Pointer-follow spotlight (hover-capable devices only). The appSpotlight
+     directive sets --mx/--my; the layer paints above the card background but
+     below its content thanks to the card's isolation. */
+  .spotlight-card {
+    position: relative;
+    overflow: hidden;
+    isolation: isolate;
+  }
+
+  @media (hover: hover) {
+    .spotlight-card::after {
+      content: '';
+      position: absolute;
+      inset: 0;
+      z-index: -1;
+      border-radius: inherit;
+      background: radial-gradient(14rem 14rem at var(--mx, 50%) var(--my, 50%), var(--glow-accent), transparent 70%);
+      opacity: 0;
+      transition: opacity var(--duration-base) var(--ease-standard);
+      pointer-events: none;
+    }
+
+    .spotlight-card:hover::after,
+    .spotlight-card:focus-within::after {
+      opacity: 1;
+    }
+  }
+
+  /* Gradient hairline separators replacing the flat section borders */
+  .hairline-y::before,
+  .hairline-y::after {
+    content: '';
+    position: absolute;
+    inset-inline: 0;
+    height: 1px;
+    background: linear-gradient(to right, transparent, var(--border-strong), transparent);
+    pointer-events: none;
+  }
+
+  .hairline-y::before {
+    top: 0;
+  }
+
+  .hairline-y::after {
+    bottom: 0;
+  }
+
   .tech-tag {
     display: inline-flex;
     align-items: center;
@@ -283,7 +414,46 @@
     color: var(--accent);
   }
 
+  /* Brand icons for the technical toolkit */
+  .tech-icon {
+    display: inline-flex;
+    width: 0.875rem;
+    height: 0.875rem;
+    flex-shrink: 0;
+    color: var(--muted);
+    transition: color var(--duration-fast) var(--ease-standard);
+  }
+
+  .tech-icon svg {
+    display: block;
+    width: 100%;
+    height: 100%;
+  }
+
+  /* Neutral marker for skills without an official brand mark */
+  .tech-icon-fallback {
+    display: block;
+    width: 0.3125rem;
+    height: 0.3125rem;
+    margin: 0 auto;
+    border-radius: var(--radius-pill);
+    background-color: var(--primary);
+  }
+
+  .tech-item:hover .tech-icon {
+    color: var(--accent);
+  }
+
   /* ------------------------------------------------------------ form field */
+
+  /* Honeypot input: off-screen for humans, still reachable by naive bots */
+  .form-honeypot {
+    position: absolute;
+    left: -9999px;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+  }
 
   .form-field {
     display: grid;
@@ -327,6 +497,155 @@
     outline-color: var(--danger);
   }
 
+  /* Form controls with a leading icon */
+  .form-control {
+    position: relative;
+    display: block;
+  }
+
+  .form-control :is(input, textarea, select) {
+    padding-left: 2.5rem;
+  }
+
+  .form-control-icon {
+    position: absolute;
+    left: 0.75rem;
+    top: 50%;
+    width: 1rem;
+    height: 1rem;
+    transform: translateY(-50%);
+    color: var(--muted);
+    pointer-events: none;
+  }
+
+  .form-control-icon-top {
+    top: 0.9375rem;
+    transform: none;
+  }
+
+  /* Error + character counter row under the message field */
+  .form-meta {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 0.75rem;
+  }
+
+  .form-counter {
+    margin-left: auto;
+    font-size: 0.75rem;
+    font-variant-numeric: tabular-nums;
+    color: var(--muted);
+  }
+
+  /* Submit feedback: plain status, success state and error state */
+  .form-status {
+    font-size: 0.8125rem;
+    color: var(--muted);
+  }
+
+  .form-state {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+    padding: 0.875rem 1rem;
+    border: 1px solid var(--border);
+    border-radius: var(--radius-control);
+    font-size: 0.875rem;
+    color: var(--foreground);
+  }
+
+  .form-state p {
+    margin: 0;
+  }
+
+  .form-state-success {
+    border-color: color-mix(in oklab, var(--accent) 45%, var(--border));
+    background-color: color-mix(in oklab, var(--accent) 8%, transparent);
+  }
+
+  .form-state-error {
+    border-color: color-mix(in oklab, var(--danger) 45%, var(--border));
+    background-color: color-mix(in oklab, var(--danger) 8%, transparent);
+  }
+
+  .form-state-icon {
+    display: grid;
+    place-items: center;
+    width: 1.75rem;
+    height: 1.75rem;
+    flex-shrink: 0;
+    border-radius: var(--radius-pill);
+  }
+
+  .form-state-success .form-state-icon {
+    background-color: color-mix(in oklab, var(--accent) 18%, transparent);
+    color: var(--accent);
+    animation: check-pop 480ms var(--ease-emphasized) both;
+  }
+
+  .form-state-error .form-state-icon {
+    background-color: color-mix(in oklab, var(--danger) 18%, transparent);
+    color: var(--danger);
+  }
+
+  .form-state-retry {
+    margin-left: auto;
+    flex-shrink: 0;
+  }
+
+  /* Submit spinner — a rotating ring, transform only */
+  .spinner {
+    width: 1rem;
+    height: 1rem;
+    border: 2px solid color-mix(in oklab, currentColor 30%, transparent);
+    border-top-color: currentColor;
+    border-radius: var(--radius-pill);
+    animation: spin 700ms linear infinite;
+  }
+
+  /* Brand logo lockup — gradient ring around a monogram mark */
+  .brand-logo {
+    display: grid;
+    place-items: center;
+    width: 2.25rem;
+    height: 2.25rem;
+    padding: 2px;
+    border-radius: var(--radius-control);
+    background: var(--accent-gradient);
+    color: var(--foreground);
+    transition: box-shadow var(--duration-base) var(--ease-standard);
+  }
+
+  .brand-logo:hover {
+    box-shadow: var(--elevation-glow);
+  }
+
+  .brand-logo-inner {
+    display: grid;
+    place-items: center;
+    width: 100%;
+    height: 100%;
+    border-radius: calc(var(--radius-control) - 2px);
+    background-color: var(--background);
+  }
+
+  .brand-logo-inner svg {
+    width: 1.375rem;
+    height: 1.375rem;
+  }
+
+  /* Single gradient hairline at the top of an element */
+  .hairline-t::before {
+    content: '';
+    position: absolute;
+    inset-inline: 0;
+    top: 0;
+    height: 1px;
+    background: linear-gradient(to right, transparent, var(--border-strong), transparent);
+    pointer-events: none;
+  }
+
   /* ------------------------------------------------- decorative backdrops */
 
   /* Hero technical grid — hairline blueprint grid fading out downward */
@@ -350,22 +669,97 @@
     pointer-events: none;
   }
 
-  /* Signature gradient used on the hero name */
+  /* Signature gradient used on the hero name.
+     The ::after sheen sweep only exists under html.js-motion (see
+     _animations.scss), so SSR/no-JS visitors see the plain gradient name. */
   .hero-name {
+    position: relative;
     background: var(--accent-gradient);
     -webkit-background-clip: text;
     background-clip: text;
     color: transparent;
   }
 
-  /* Portrait placeholder — subtle horizontal scan lines */
-  .portrait-lines {
-    background-image: repeating-linear-gradient(
-      to bottom,
-      var(--grid-line) 0,
-      var(--grid-line) 1px,
-      transparent 1px,
-      transparent 8px
-    );
+  /* Scroll cue at the bottom of the hero */
+  .scroll-cue {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.625rem;
+    font-size: 0.6875rem;
+    font-weight: 600;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    color: var(--muted);
+  }
+
+  .scroll-cue-dot {
+    display: block;
+    width: 0.5rem;
+    height: 0.5rem;
+    border-radius: var(--radius-pill);
+    background-color: var(--accent);
+    box-shadow: 0 0 12px var(--glow-primary);
+  }
+
+  /* Thin scroll-progress bar. Hidden by default; the @supports block in
+     _animations.scss reveals and drives it with scroll-driven animations. */
+  .scroll-progress {
+    position: fixed;
+    top: 0;
+    left: 0;
+    z-index: 60;
+    width: 100%;
+    height: 2px;
+    background: var(--accent-gradient);
+    opacity: 0;
+    pointer-events: none;
+  }
+
+  /* --------------------------------------------------------- portrait frame */
+
+  /* Gradient ring + soft glow around the hero portrait */
+  .portrait-frame {
+    position: relative;
+    padding: 3px;
+    border-radius: var(--radius-panel);
+    background: var(--accent-gradient);
+    box-shadow: 0 24px 60px -24px var(--glow-primary);
+  }
+
+  .portrait-inner {
+    position: relative;
+    overflow: hidden;
+    border-radius: calc(var(--radius-panel) - 3px);
+    background-color: var(--surface-light);
+  }
+
+  /* Ambient radial glow sitting behind the portrait frame */
+  .portrait-glow {
+    position: absolute;
+    inset: -20% -14%;
+    z-index: -1;
+    background: radial-gradient(closest-side, var(--glow-accent), transparent 72%);
+    pointer-events: none;
+  }
+
+  /* Glass availability chip overlapping the portrait's bottom-left corner */
+  .portrait-chip {
+    position: absolute;
+    left: 0.875rem;
+    bottom: 0.875rem;
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+    padding: 0.4375rem 0.875rem;
+    border: 1px solid color-mix(in oklab, var(--border-strong) 75%, transparent);
+    border-radius: var(--radius-pill);
+    background-color: color-mix(in oklab, var(--surface) 72%, transparent);
+    -webkit-backdrop-filter: blur(10px);
+    backdrop-filter: blur(10px);
+    box-shadow: var(--elevation-md);
+    font-size: 0.75rem;
+    font-weight: 500;
+    line-height: 1.2;
+    color: var(--foreground);
   }
 }

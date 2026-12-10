@@ -13,7 +13,7 @@ const BASE = process.env.QA_BASE_URL || 'http://127.0.0.1:4202';
 const WIDTHS = [390, 768, 1440];
 const THEMES = ['dark', 'light'];
 
-const browser = await chromium.launch({ channel: 'msedge' });
+const browser = await chromium.launch();
 const results = [];
 
 for (const width of WIDTHS) {

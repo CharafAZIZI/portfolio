@@ -1,20 +1,25 @@
-import { writeFile } from 'node:fs/promises';
+/**
+ * Generates public/sitemap.xml from the real deployed URL.
+ * Routes are derived from src/app/core/data/portfolio.data.ts (single source
+ * of truth) instead of a duplicated list. Run: PORTFOLIO_URL=https://… npm run sitemap
+ */
+import { readFile, writeFile } from 'node:fs/promises';
 
 const portfolioUrl = (process.env.PORTFOLIO_URL || '').replace(/\/$/, '');
-const routes = [
-  '/',
-  '/projects/cvt-knowledge-ai',
-  '/projects/9raiti-ma',
-  '/projects/event-management',
-  '/projects/tripplan',
-  '/projects/tempsense-mqtt',
-];
+const dataUrl = new URL('../src/app/core/data/portfolio.data.ts', import.meta.url);
+const data = await readFile(dataUrl, 'utf8');
+
+const slugs = [...new Set([...data.matchAll(/^\s*slug:\s*'([^']+)'/gm)].map((match) => match[1]))];
+if (slugs.length === 0) {
+  console.error('No project slugs found in portfolio.data.ts — aborting.');
+  process.exit(1);
+}
+
+const routes = ['/', ...slugs.map((slug) => `/projects/${slug}`)];
 
 let urls = '';
 if (portfolioUrl && /^https?:\/\//.test(portfolioUrl)) {
-  urls = routes
-    .map((route) => `  <url><loc>${portfolioUrl}${route}</loc></url>`)
-    .join('\n');
+  urls = routes.map((route) => `  <url><loc>${portfolioUrl}${route}</loc></url>`).join('\n');
 }
 
 const content = `<?xml version="1.0" encoding="UTF-8"?>
@@ -25,4 +30,8 @@ ${urls}
 `;
 
 await writeFile(new URL('../public/sitemap.xml', import.meta.url), content, 'utf8');
-console.log(portfolioUrl ? `Sitemap generated for ${portfolioUrl}` : 'PORTFOLIO_URL is not set; sitemap contains no fabricated URLs.');
+console.log(
+  portfolioUrl
+    ? `Sitemap generated for ${portfolioUrl} (${routes.length} routes)`
+    : 'PORTFOLIO_URL is not set; sitemap contains no fabricated URLs.',
+);

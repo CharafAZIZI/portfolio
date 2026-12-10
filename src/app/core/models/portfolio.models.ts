@@ -55,7 +55,11 @@ export interface ContactMessage {
   readonly message: string;
 }
 
+/** sent: EmailJS delivered it · opened-mail: mail client opened · error: failed. */
+export type ContactStatus = 'sent' | 'opened-mail' | 'error';
+
 export interface ContactResult {
-  readonly delivered: boolean;
-  readonly message: LocalizedText;
+  readonly status: ContactStatus;
+  /** Already localized with the active language at send time. */
+  readonly message: string;
 }

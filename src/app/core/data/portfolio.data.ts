@@ -204,6 +204,11 @@ export const skillCategories: readonly SkillCategory[] = [
     skills: ['Java', 'Spring Boot', 'PHP', 'Symfony', 'Python', 'ASP.NET Core'],
   },
   {
+    id: 'ai-data',
+    label: { en: 'AI & data', fr: 'IA & données' },
+    skills: ['RAG', 'ChromaDB', 'Ollama'],
+  },
+  {
     id: 'architecture',
     label: { en: 'Architecture', fr: 'Architecture' },
     skills: ['Microservices', 'REST APIs', 'FastAPI', 'API Gateway', 'UML', 'MERISE'],
@@ -211,12 +216,12 @@ export const skillCategories: readonly SkillCategory[] = [
   {
     id: 'databases',
     label: { en: 'Databases', fr: 'Bases de données' },
-    skills: ['MySQL', 'PostgreSQL', 'SQL Server', 'MongoDB', 'MinIO'],
+    skills: ['MySQL', 'PostgreSQL', 'SQL Server', 'MongoDB'],
   },
   {
     id: 'devops',
     label: { en: 'DevOps & tools', fr: 'DevOps & outils' },
-    skills: ['Docker', 'Git', 'GitHub', 'GitLab', 'Postman', 'Vercel'],
+    skills: ['Docker', 'MinIO', 'Git', 'GitHub', 'GitLab', 'Postman', 'Vercel'],
   },
 ];
 

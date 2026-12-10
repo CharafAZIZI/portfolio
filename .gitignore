@@ -40,11 +40,13 @@ testem.log
 /typings
 __screenshots__/
 
-# Environment files (examples remain tracked)
+# Environment files (.env holds real values, never committed; .env.example is the tracked template)
 .env
 .env.*
 !.env.example
-!.env.production.example
+
+# Generated local configuration (created from .env by scripts/sync-env.mjs)
+src/app/core/config/local.config.ts
 
 # Browser test output
 .playwright-mcp/

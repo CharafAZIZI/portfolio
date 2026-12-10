@@ -1,13 +1,15 @@
-import { NgOptimizedImage } from '@angular/common';
 import { ChangeDetectionStrategy, Component, inject } from '@angular/core';
 import { RouterLink } from '@angular/router';
-import { LucideArrowRight, LucideCalendarDays, LucideDownload, LucideExternalLink, LucideMapPin } from '@lucide/angular';
-import { cvDocumentUrl, githubProfileUrl, linkedInProfileUrl, portraitImageUrl } from '../../core/data/portfolio.data';
+import { LucideArrowRight, LucideCalendarDays, LucideMapPin } from '@lucide/angular';
+import { githubProfileUrl, linkedInProfileUrl } from '../../core/data/portfolio.data';
 import { TranslationService } from '../../core/services/translation.service';
+import { TiltDirective } from '../../shared/directives/tilt';
+import { GithubIconComponent } from '../../shared/components/icons/github-icon';
+import { LinkedinIconComponent } from '../../shared/components/icons/linkedin-icon';
 
 @Component({
   selector: 'app-hero',
-  imports: [RouterLink, NgOptimizedImage, LucideArrowRight, LucideCalendarDays, LucideDownload, LucideExternalLink, LucideMapPin],
+  imports: [RouterLink, TiltDirective, GithubIconComponent, LinkedinIconComponent, LucideArrowRight, LucideCalendarDays, LucideMapPin],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     <section class="relative overflow-hidden border-b border-border">
@@ -40,34 +42,55 @@ import { TranslationService } from '../../core/services/translation.service';
               <svg lucideArrowRight class="size-4" aria-hidden="true"></svg>
             </a>
             <a [routerLink]="['/']" fragment="contact" class="button-secondary">{{ i18n.t('hero.contact') }}</a>
-            <a [href]="cvDocumentUrl" download="CV_Azizi_Charaf.pdf" class="button-secondary">
-              <svg lucideDownload class="size-4" aria-hidden="true"></svg>{{ i18n.t('nav.downloadCv') }}
+            <a [href]="githubUrl" target="_blank" rel="noopener noreferrer" class="icon-button brand-github ml-1" aria-label="GitHub — Charaf Azizi">
+              <app-github-icon [size]="20" />
             </a>
-            <a [href]="githubUrl" target="_blank" rel="noopener noreferrer" class="icon-button ml-1" aria-label="GitHub — Charaf Azizi">
-              <svg lucideExternalLink class="size-5" aria-hidden="true"></svg>
-            </a>
-            <a [href]="linkedInUrl" target="_blank" rel="noopener noreferrer" class="icon-button" aria-label="LinkedIn — Charaf Azizi">
-              <svg lucideExternalLink class="size-5" aria-hidden="true"></svg>
+            <a [href]="linkedInUrl" target="_blank" rel="noopener noreferrer" class="icon-button brand-linkedin" aria-label="LinkedIn — Charaf Azizi">
+              <app-linkedin-icon [size]="20" />
             </a>
           </div>
         </div>
 
-        <div class="hero-enter hero-portrait relative mx-auto w-full max-w-sm lg:mx-0" style="--stagger: 3">
-          <div class="aspect-[4/5] rounded-[var(--radius-panel)] border border-border bg-surface p-3 shadow-2xl shadow-black/10">
-            <div class="relative h-full overflow-hidden rounded-[var(--radius-card)] border border-border bg-surface-light">
-              <img
-                [ngSrc]="portraitImageUrl"
-                [alt]="i18n.t('hero.portraitAlt')"
-                width="480"
-                height="480"
-                class="h-full w-full object-contain"
-                priority
-              />
-              <span class="absolute right-4 bottom-4 rounded-full bg-background/85 px-2 py-1 font-mono text-[10px] tracking-[0.2em] text-accent">OUJDA / MA</span>
+        <div class="hero-enter hero-portrait relative mx-auto w-full max-w-[17rem] lg:mx-0" style="--stagger: 3">
+          <div appTilt class="portrait-tilt relative">
+            <div class="portrait-glow" aria-hidden="true"></div>
+            <div class="portrait-frame">
+              <div class="portrait-inner aspect-[4/5]">
+                <picture>
+                  <source
+                    type="image/avif"
+                    srcset="images/charaf-azizi-portrait-400.avif 400w, images/charaf-azizi-portrait-800.avif 800w, images/charaf-azizi-portrait-1200.avif 1200w"
+                    sizes="(min-width: 1024px) 272px, 85vw"
+                  />
+                  <source
+                    type="image/webp"
+                    srcset="images/charaf-azizi-portrait-400.webp 400w, images/charaf-azizi-portrait-800.webp 800w, images/charaf-azizi-portrait-1200.webp 1200w"
+                    sizes="(min-width: 1024px) 272px, 85vw"
+                  />
+                  <img
+                    src="images/charaf-azizi-portrait-800.jpg"
+                    [alt]="i18n.t('hero.portraitAlt')"
+                    width="800"
+                    height="800"
+                    sizes="(min-width: 1024px) 272px, 85vw"
+                    fetchpriority="high"
+                    class="size-full object-cover"
+                  />
+                </picture>
+                <span class="portrait-chip">
+                  <span class="size-2 shrink-0 rounded-full bg-accent" aria-hidden="true"></span>
+                  {{ i18n.t('hero.availability') }}
+                </span>
+              </div>
             </div>
           </div>
-          <div class="absolute -right-3 -bottom-3 -z-10 h-full w-full rounded-[var(--radius-panel)] border border-primary/30" aria-hidden="true"></div>
         </div>
+      </div>
+      <div class="hero-enter absolute inset-x-0 bottom-6 z-10 flex justify-center" style="--stagger: 6" aria-hidden="true">
+        <span class="scroll-cue">
+          <span class="scroll-cue-dot"></span>
+          {{ i18n.t('hero.scrollCue') }}
+        </span>
       </div>
     </section>
   `,
@@ -76,6 +99,4 @@ export class HeroComponent {
   readonly i18n = inject(TranslationService);
   readonly githubUrl = githubProfileUrl;
   readonly linkedInUrl = linkedInProfileUrl;
-  readonly portraitImageUrl = portraitImageUrl;
-  readonly cvDocumentUrl = cvDocumentUrl;
 }

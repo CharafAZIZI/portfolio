@@ -5,10 +5,11 @@ import { projects } from '../../core/data/portfolio.data';
 import { SeoService } from '../../core/services/seo.service';
 import { TranslationService } from '../../core/services/translation.service';
 import { RevealDirective } from '../../shared/directives/reveal';
+import { GithubIconComponent } from '../../shared/components/icons/github-icon';
 
 @Component({
   selector: 'app-project-detail',
-  imports: [RouterLink, RevealDirective, LucideArrowLeft, LucideExternalLink],
+  imports: [RouterLink, RevealDirective, GithubIconComponent, LucideArrowLeft, LucideExternalLink],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     @if (project(); as project) {
@@ -22,7 +23,7 @@ import { RevealDirective } from '../../shared/directives/reveal';
             <h1 class="mt-4 max-w-4xl font-heading text-4xl font-semibold tracking-tight text-foreground md:text-6xl">{{ project.name }}</h1>
             <p class="mt-6 max-w-3xl text-lg leading-8 text-muted">{{ i18n.localized(project.summary) }}</p>
             @if (project.verificationPending) {
-              <p class="mt-6 inline-block border-l-2 border-accent pl-3 text-sm text-muted">{{ i18n.t('projects.pending') }}</p>
+              <p class="mt-6 inline-block border-l-2 border-accent pl-3 text-sm text-muted">{{ i18n.t('projects.caseStudySoon') }}</p>
             }
           </div>
         </header>
@@ -47,12 +48,18 @@ import { RevealDirective } from '../../shared/directives/reveal';
               </section>
             }
 
-            <section appReveal>
-              <h2 class="font-heading text-2xl font-semibold text-foreground">{{ i18n.t('project.screenshots') }}</h2>
-              <div class="mt-5 grid min-h-56 place-items-center rounded-[var(--radius-card)] border border-dashed border-border bg-surface/40 p-8 text-center">
-                <p class="max-w-md text-sm leading-6 text-muted">{{ i18n.t('projects.pending') }}</p>
-              </div>
-            </section>
+            @if (project.screenshots.length) {
+              <section appReveal>
+                <h2 class="font-heading text-2xl font-semibold text-foreground">{{ i18n.t('project.screenshots') }}</h2>
+                <div class="mt-5 grid gap-4 sm:grid-cols-2">
+                  @for (screenshot of project.screenshots; track screenshot) {
+                    <div class="aspect-video overflow-hidden rounded-[var(--radius-card)] border border-border bg-surface">
+                      <img [src]="screenshot" [alt]="project.name" width="800" height="450" loading="lazy" class="size-full object-cover" />
+                    </div>
+                  }
+                </div>
+              </section>
+            }
           </div>
 
           <aside appReveal [appRevealDelay]="150" class="h-fit rounded-[var(--radius-card)] border border-border bg-surface p-6 lg:sticky lg:top-28">
@@ -60,21 +67,18 @@ import { RevealDirective } from '../../shared/directives/reveal';
             @if (project.technologies.length) {
               <ul class="mt-5 flex flex-wrap gap-2">
                 @for (technology of project.technologies; track technology) {
-                  <li class="tech-tag">{{ technology }}</li>
+                  <li class="tech-tag" appReveal [appRevealDelay]="$index * 35">{{ technology }}</li>
                 }
               </ul>
             } @else {
-              <p class="mt-4 text-sm text-muted">{{ i18n.t('projects.pending') }}</p>
+              <p class="mt-4 text-sm text-muted">{{ i18n.t('projects.caseStudySoon') }}</p>
             }
             <div class="mt-7 space-y-3 border-t border-border pt-6">
               @if (project.githubUrl) {
-                <a [href]="project.githubUrl" target="_blank" rel="noopener noreferrer" class="button-secondary w-full"><svg lucideExternalLink class="size-4"></svg>GitHub</a>
+                <a [href]="project.githubUrl" target="_blank" rel="noopener noreferrer" class="button-secondary brand-github w-full"><app-github-icon [size]="16" />GitHub</a>
               }
               @if (project.demoUrl) {
-                <a [href]="project.demoUrl" target="_blank" rel="noopener noreferrer" class="button-primary w-full"><svg lucideExternalLink class="size-4"></svg>{{ i18n.t('project.demo') }}</a>
-              }
-              @if (!project.githubUrl && !project.demoUrl) {
-                <p class="text-xs leading-5 text-muted">{{ i18n.t('common.pendingLink') }}</p>
+                <a [href]="project.demoUrl" target="_blank" rel="noopener noreferrer" class="button-primary w-full"><svg lucideExternalLink class="size-4" aria-hidden="true"></svg>{{ i18n.t('project.demo') }}</a>
               }
             </div>
           </aside>

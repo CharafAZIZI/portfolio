@@ -25,13 +25,23 @@ const angularApp = new AngularNodeAppEngine();
  */
 
 /**
- * Serve static files from /browser
+ * Serve static files from /browser.
+ *
+ * Hashed build files (main-ABCD1234.js) are content-addressed and cached
+ * immutably for a year. Everything else — the CV, robots.txt, sitemap.xml,
+ * images, fonts — gets a short 1-hour cache so updates propagate quickly.
  */
 app.use(
   express.static(browserDistFolder, {
-    maxAge: '1y',
+    maxAge: 3600 * 1000,
     index: false,
     redirect: false,
+    setHeaders: (res, filePath) => {
+      // Angular build files: main-ABCD1234.js · chunk-ABCD1234.js · styles-ABCD1234.css
+      if (/[.-][0-9a-zA-Z_-]{8,}\.(js|mjs|css)$/.test(filePath)) {
+        res.setHeader('Cache-Control', 'public, max-age=31536000, immutable');
+      }
+    },
   }),
 );
 

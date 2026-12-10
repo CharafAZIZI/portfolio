@@ -1,24 +1,31 @@
 import { isPlatformBrowser } from '@angular/common';
-import { ChangeDetectionStrategy, Component, DestroyRef, PLATFORM_ID, afterNextRender, inject, signal } from '@angular/core';
+import { ChangeDetectionStrategy, Component, DestroyRef, PLATFORM_ID, ElementRef, afterNextRender, inject, signal, viewChild } from '@angular/core';
 import { RouterLink } from '@angular/router';
-import { LucideDownload, LucideMenu, LucideMoon, LucideSun, LucideX } from '@lucide/angular';
-import { cvDocumentUrl } from '../core/data/portfolio.data';
+import { LucideMenu, LucideMoon, LucideSun, LucideX } from '@lucide/angular';
 import { Language } from '../core/models/portfolio.models';
 import { ThemeService } from '../core/services/theme.service';
 import { TranslationService } from '../core/services/translation.service';
 
 @Component({
   selector: 'app-navbar',
-  imports: [RouterLink, LucideDownload, LucideMenu, LucideMoon, LucideSun, LucideX],
+  imports: [RouterLink, LucideMenu, LucideMoon, LucideSun, LucideX],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     <header class="sticky top-0 z-50 border-b border-border/80 bg-background/90 backdrop-blur-md">
       <nav class="site-container flex h-18 items-center justify-between gap-4" [attr.aria-label]="i18n.t('nav.mainLabel')">
         <a routerLink="/" class="group flex items-center gap-3" aria-label="Charaf Azizi — Home">
-          <span class="grid size-10 place-items-center rounded-[var(--radius-control)] border border-primary/50 bg-surface font-heading text-sm font-bold tracking-wider text-foreground transition-colors group-hover:border-accent">
-            CA
+          <span class="brand-logo">
+            <span class="brand-logo-inner">
+              <svg viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M13 11.5A5.5 5.5 0 1 0 13 20.5" />
+                <path d="M17.4 22 20.6 10 23.8 22" />
+                <path d="M18.7 17.8h3.8" />
+              </svg>
+            </span>
           </span>
-          <span class="hidden font-heading text-sm font-semibold tracking-wide sm:block">Charaf Azizi</span>
+          <span class="hidden font-heading text-[0.95rem] leading-tight font-semibold tracking-tight text-foreground transition-colors group-hover:text-accent sm:block">
+            Charaf Azizi
+          </span>
         </a>
 
         <div class="hidden items-center gap-6 lg:flex">
@@ -61,13 +68,9 @@ import { TranslationService } from '../core/services/translation.service';
             }
           </button>
 
-          <a [href]="cvDocumentUrl" download="CV_Azizi_Charaf.pdf" class="button-secondary hidden xl:inline-flex">
-            <svg lucideDownload class="size-4" aria-hidden="true"></svg>
-            {{ i18n.t('nav.downloadCv') }}
-          </a>
-
           <button
             type="button"
+            #menuToggle
             class="icon-button lg:hidden"
             (click)="menuOpen.update((open) => !open)"
             [attr.aria-expanded]="menuOpen()"
@@ -96,10 +99,6 @@ import { TranslationService } from '../core/services/translation.service';
                 {{ i18n.t(item.label) }}
               </a>
             }
-            <a [href]="cvDocumentUrl" download="CV_Azizi_Charaf.pdf" class="button-secondary mt-4 self-start" (click)="closeMenu()">
-              <svg lucideDownload class="size-4" aria-hidden="true"></svg>
-              {{ i18n.t('nav.downloadCv') }}
-            </a>
           </div>
         </div>
       }
@@ -112,9 +111,9 @@ export class NavbarComponent {
   readonly menuOpen = signal(false);
   readonly menuClosing = signal(false);
   readonly activeSection = signal('');
-  readonly cvDocumentUrl = cvDocumentUrl;
   private readonly platformId = inject(PLATFORM_ID);
   private readonly destroyRef = inject(DestroyRef);
+  private readonly menuToggle = viewChild<ElementRef<HTMLButtonElement>>('menuToggle');
   readonly navItems = [
     { fragment: 'about', label: 'nav.about' },
     { fragment: 'experience', label: 'nav.experience' },
@@ -145,6 +144,16 @@ export class NavbarComponent {
       }
 
       this.destroyRef.onDestroy(() => observer.disconnect());
+
+      // Escape closes the mobile menu and returns focus to the toggle button.
+      const onKeydown = (event: KeyboardEvent) => {
+        if (event.key !== 'Escape' || !this.menuOpen()) return;
+        event.preventDefault();
+        this.closeMenu();
+        this.menuToggle()?.nativeElement.focus();
+      };
+      document.addEventListener('keydown', onKeydown);
+      this.destroyRef.onDestroy(() => document.removeEventListener('keydown', onKeydown));
     });
   }
 

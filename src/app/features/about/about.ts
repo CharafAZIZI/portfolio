@@ -1,13 +1,13 @@
 import { ChangeDetectionStrategy, Component, inject } from '@angular/core';
-import { LucideBlocks, LucideBrainCircuit, LucideCode2, LucideNetwork } from '@lucide/angular';
-import { aboutParagraphs } from '../../core/data/portfolio.data';
+import { LucideBlocks, LucideBrainCircuit, LucideCode2, LucideDownload, LucideEye, LucideNetwork } from '@lucide/angular';
+import { aboutParagraphs, cvDocumentUrl } from '../../core/data/portfolio.data';
 import { TranslationService } from '../../core/services/translation.service';
 import { SectionHeadingComponent } from '../../shared/components/section-heading';
 import { RevealDirective } from '../../shared/directives/reveal';
 
 @Component({
   selector: 'app-about',
-  imports: [SectionHeadingComponent, RevealDirective, LucideBlocks, LucideBrainCircuit, LucideCode2, LucideNetwork],
+  imports: [SectionHeadingComponent, RevealDirective, LucideBlocks, LucideBrainCircuit, LucideCode2, LucideDownload, LucideEye, LucideNetwork],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     <section id="about" class="section-shell scroll-mt-20">
@@ -34,6 +34,15 @@ import { RevealDirective } from '../../shared/directives/reveal';
             }
           </div>
         </div>
+
+        <div appReveal class="mt-12 flex flex-wrap gap-3">
+          <a [href]="cvDocumentUrl" download="CV_Azizi_Charaf.pdf" class="button-primary">
+            <svg lucideDownload class="size-4" aria-hidden="true"></svg>{{ i18n.t('nav.downloadCv') }}
+          </a>
+          <a [href]="cvDocumentUrl" target="_blank" rel="noopener noreferrer" class="button-secondary">
+            <svg lucideEye class="size-4" aria-hidden="true"></svg>{{ i18n.t('nav.viewCv') }}
+          </a>
+        </div>
       </div>
     </section>
   `,
@@ -41,6 +50,7 @@ import { RevealDirective } from '../../shared/directives/reveal';
 export class AboutComponent {
   readonly i18n = inject(TranslationService);
   readonly paragraphs = aboutParagraphs;
+  readonly cvDocumentUrl = cvDocumentUrl;
   readonly focusAreas = [
     {
       icon: 'code',
