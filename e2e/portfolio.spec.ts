@@ -9,7 +9,9 @@ test('home renders with metadata and no browser errors', async ({ page }) => {
   await expect(page).toHaveTitle('Charaf Azizi — Software Engineer & Full Stack Developer');
   await expect(page.getByRole('heading', { level: 1 })).toContainText('Charaf');
   await expect(page.locator('#about')).toBeVisible();
-  await expect(page.locator('#projects article')).toHaveCount(5);
+  // Projects are imported from GitHub (scripts/sync-github-projects.mjs);
+  // assert that the section renders at least one synced card.
+  await expect(page.locator('#projects article')).not.toHaveCount(0);
   expect(errors).toEqual([]);
 });
 

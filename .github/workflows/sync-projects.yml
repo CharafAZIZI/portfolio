@@ -1,0 +1,42 @@
+name: Sync projects
+
+on:
+  schedule:
+    # Every 6 hours — new public repositories appear on the site automatically.
+    - cron: '17 */6 * * *'
+  workflow_dispatch:
+  push:
+    paths:
+      - 'scripts/sync-github-projects.mjs'
+
+permissions:
+  contents: write
+
+jobs:
+  sync:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Use Node.js 24
+        uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+
+      - name: Import projects from GitHub
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: npm run projects
+
+      - name: Commit and push if projects changed
+        run: |
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          if git diff --quiet -- src/app/core/data/projects.generated.ts; then
+            echo 'No project change.'
+          else
+            git add src/app/core/data/projects.generated.ts
+            git commit -m 'chore: sync projects from GitHub API'
+            git push
+          fi

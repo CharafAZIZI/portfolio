@@ -1,9 +1,5 @@
 import { Education, Experience, LocalizedText, Project, SkillCategory } from '../models/portfolio.models';
-
-const pending: LocalizedText = {
-  en: 'Verified details will be added from the CV and project artifacts. No additional claims are made yet.',
-  fr: 'Les détails vérifiés seront ajoutés à partir du CV et des artefacts du projet. Aucune affirmation supplémentaire n’est faite pour le moment.',
-};
+import { generatedProjects } from './projects.generated';
 
 export const aboutParagraphs: readonly LocalizedText[] = [
   {
@@ -111,86 +107,7 @@ export const experiences: readonly Experience[] = [
   },
 ];
 
-export const projects: readonly Project[] = [
-  {
-    slug: 'cvt-knowledge-ai',
-    name: 'CVT Knowledge AI',
-    kind: 'professional',
-    summary: {
-      en: 'A professional full-stack and AI project using Angular, .NET 9, FastAPI, and a RAG-based knowledge stack.',
-      fr: 'Un projet professionnel full stack et IA utilisant Angular, .NET 9, FastAPI et une stack de connaissances basée sur RAG.',
-    },
-    introduction: pending,
-    problem: pending,
-    solution: pending,
-    architecture: pending,
-    functionalities: [],
-    challenges: [],
-    technologies: ['Angular', 'TypeScript', 'Tailwind CSS', '.NET 9', 'FastAPI', 'RAG', 'ChromaDB', 'Ollama', 'Docker', 'MinIO', 'SQL Server'],
-    screenshots: [],
-    verificationPending: true,
-  },
-  {
-    slug: '9raiti-ma',
-    name: '9raiti.ma',
-    kind: 'unverified',
-    summary: pending,
-    introduction: pending,
-    problem: pending,
-    solution: pending,
-    architecture: pending,
-    functionalities: [],
-    challenges: [],
-    technologies: [],
-    screenshots: [],
-    verificationPending: true,
-  },
-  {
-    slug: 'event-management',
-    name: 'Event Management Application',
-    kind: 'unverified',
-    summary: pending,
-    introduction: pending,
-    problem: pending,
-    solution: pending,
-    architecture: pending,
-    functionalities: [],
-    challenges: [],
-    technologies: [],
-    screenshots: [],
-    verificationPending: true,
-  },
-  {
-    slug: 'tripplan',
-    name: 'TripPlan',
-    kind: 'unverified',
-    summary: pending,
-    introduction: pending,
-    problem: pending,
-    solution: pending,
-    architecture: pending,
-    functionalities: [],
-    challenges: [],
-    technologies: [],
-    screenshots: [],
-    verificationPending: true,
-  },
-  {
-    slug: 'tempsense-mqtt',
-    name: 'TempSense / MQTT',
-    kind: 'unverified',
-    summary: pending,
-    introduction: pending,
-    problem: pending,
-    solution: pending,
-    architecture: pending,
-    functionalities: [],
-    challenges: [],
-    technologies: ['MQTT'],
-    screenshots: [],
-    verificationPending: true,
-  },
-];
+export const projects: readonly Project[] = generatedProjects;
 
 export const skillCategories: readonly SkillCategory[] = [
   {

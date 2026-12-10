@@ -60,6 +60,40 @@ Notes:
 - EmailJS enforces a rate limit of one request per second per browser (the form also applies a 30 s cooldown).
 - On a CI/CD platform, set the same variables as build-time environment variables — they take precedence over `.env`.
 
+## Projects section — automatic GitHub import
+
+The **Projects** section is generated from your public GitHub repositories:
+
+- `scripts/sync-github-projects.mjs` lists every public, non-fork repository of `GITHUB_USER` (default `CharafAZIZI`), excluding the names in `GITHUB_EXCLUDE` (default `portfolio`).
+- For each repo it uses the GitHub metadata (description, topics → technologies, homepage → demo link) and an **optional** README block to override anything:
+
+  ```html
+  <!-- portfolio
+  title: CVT Knowledge AI
+  kind: professional
+  summary:
+    en: A professional full-stack and AI project using Angular, .NET 9 and FastAPI.
+    fr: Un projet full-stack et IA professionnel sous Angular, .NET 9 et FastAPI.
+  introduction:
+    en: Longer case-study text.
+    fr: Texte plus long de l'étude de cas.
+  technologies: [Angular, TypeScript, .NET 9, FastAPI, RAG, ChromaDB]
+  screenshots: [images/projects/cvt-knowledge-ai/dashboard.png]
+  demo: https://…
+  order: 1
+  -->
+  ```
+
+- Repositories without that block keep their GitHub description and are honestly marked **"Case study coming soon"** — nothing is invented.
+- Add a new repo → next sync picks it up automatically (no code change).
+
+When it runs:
+
+- **Locally**: `npm run projects` (also chained in `prebuild` before every `npm run build`). It is fail-safe: if the GitHub API is unreachable, the existing generated file is kept.
+- **In CI**: `.github/workflows/sync-projects.yml` runs every 6 hours (plus on demand), regenerates `src/app/core/data/projects.generated.ts` and commits it when it changed — which redeploys the site.
+
+To leave a repo out of the section, add its name to `GITHUB_EXCLUDE` in `.env` (e.g. `GITHUB_EXCLUDE=portfolio,9raiti-aws-deployment`).
+
 ## Deployment
 
 Project pages are **prerendered**, so `dist/portfolio/browser/` works on any static host (GitHub Pages, Netlify, Vercel, OVH…). A Node host can also run the included SSR server:
