@@ -16,6 +16,8 @@ export interface Experience {
   readonly context: LocalizedText;
   readonly contributions: readonly LocalizedText[];
   readonly technologies: readonly string[];
+  /** Optional visual under `public/images/experience/<id>.{webp,jpg,png}`. */
+  readonly image?: string;
 }
 
 export interface Project {

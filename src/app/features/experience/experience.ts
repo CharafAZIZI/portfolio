@@ -23,6 +23,16 @@ import { RevealDirective } from '../../shared/directives/reveal';
                   <p class="mt-2 inline-flex items-center gap-1.5 text-xs text-muted"><svg lucideMapPin class="size-3.5" aria-hidden="true"></svg>{{ experience.location }}</p>
                 </div>
                 <div class="max-w-3xl">
+                  @if (experience.image) {
+                    <!-- Optional visual per experience (screenshot, logo, team photo…). -->
+                    <img
+                      class="mb-5 aspect-[16/9] w-full max-w-md rounded-xl border border-border bg-surface object-cover"
+                      [src]="experience.image"
+                      [alt]="experience.organization"
+                      loading="lazy"
+                      decoding="async"
+                    />
+                  }
                   <h3 class="font-heading text-xl font-semibold text-foreground md:text-2xl">{{ i18n.localized(experience.role) }}</h3>
                   <p class="mt-1 text-sm font-medium text-primary">{{ experience.organization }}</p>
                   <p class="mt-4 leading-7 text-muted">{{ i18n.localized(experience.context) }}</p>

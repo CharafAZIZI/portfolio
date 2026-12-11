@@ -8,7 +8,7 @@ The site is fully bilingual (**English / French**), ships with **dark and light 
 
 - **Hero** — profile, availability, and a direct route to the CV (download or read online).
 - **About** — engineering focus areas.
-- **Experience** — professional internships (DSIT Berkane, DEKRA Maroc, DGNTI, Pachalik d'Ahfir) with the real stack of each mission.
+- **Experience** — professional internships (DSIT Berkane, DEKRA Maroc, DGNTI, Pachalik d'Ahfir) with the real stack of each mission, each optionally illustrated by a photo (screenshot, logo, team picture).
 - **Projects** — every public GitHub repository as a case study with its own page. Projects are badged **Active** (case study published) or **In progress** (no README yet — access to the case study is disabled and nothing is invented).
 - **Technical toolkit** — frontend, backend, AI & data, architecture, databases, and DevOps skills.
 - **Education** and a **digital business card** (vCard download; QR code appears once a public URL is configured).
@@ -93,6 +93,23 @@ When it runs:
 - **In CI**: `.github/workflows/sync-projects.yml` runs every 6 hours (plus on demand), regenerates `src/app/core/data/projects.generated.ts` and commits it when it changed — which redeploys the site.
 
 To leave a repo out of the section, add its name to `GITHUB_EXCLUDE` in `.env` (e.g. `GITHUB_EXCLUDE=portfolio,9raiti-aws-deployment`).
+
+## Experience section — optional visuals
+
+Each internship can display an image (screenshot, logo, team photo…):
+
+1. Put the file in `public/images/experience/`, named after the experience id (`dsit`, `dekra`, `dgnti`, `pachalik`) — e.g. `public/images/experience/dekra.webp`. A 16:9 crop around 1200×675 px is ideal (WebP or JPG).
+2. Reference it in `src/app/core/data/portfolio.data.ts`:
+
+   ```ts
+   {
+     id: 'dekra',
+     ...
+     image: 'images/experience/dekra.webp',
+   }
+   ```
+
+The image is only rendered when the `image` field is set — experiences without one keep the text-only timeline. (Note: LinkedIn blocks automated downloads — images from a LinkedIn profile must be saved manually and converted to WebP before being dropped in the folder.)
 
 ## Deployment
 
