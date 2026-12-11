@@ -59,12 +59,31 @@ import { GithubIconComponent } from '../../shared/components/icons/github-icon';
 
             @if (project.screenshots.length) {
               <section appReveal>
-                <h2 class="font-heading text-2xl font-semibold text-foreground">{{ i18n.t('project.screenshots') }}</h2>
+                <h2 class="font-heading text-2xl font-semibold text-foreground">{{ i18n.t('project.gallery') }}</h2>
                 <div class="mt-5 grid gap-4 sm:grid-cols-2">
                   @for (screenshot of project.screenshots; track screenshot) {
                     <div class="aspect-video overflow-hidden rounded-[var(--radius-card)] border border-border bg-surface">
                       <img [src]="screenshot" [alt]="project.name" width="800" height="450" loading="lazy" class="size-full object-cover" />
                     </div>
+                  }
+                </div>
+              </section>
+            }
+
+            @if (project.documents?.length) {
+              <section appReveal>
+                <h2 class="font-heading text-2xl font-semibold text-foreground">{{ i18n.t('project.documents') }}</h2>
+                <div class="mt-5 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+                  @for (document of project.documents; track document) {
+                    <a [href]="document" target="_blank" rel="noopener noreferrer" class="group block overflow-hidden rounded-[var(--radius-card)] border border-border bg-surface transition-colors hover:border-accent/50">
+                      <div class="aspect-[3/4] overflow-hidden bg-background">
+                        <img [src]="document" [alt]="project.name" width="300" height="400" loading="lazy" class="size-full object-contain" />
+                      </div>
+                      <span class="flex items-center justify-between gap-2 border-t border-border px-4 py-3 text-sm font-medium text-muted group-hover:text-foreground">
+                        {{ documentLabel(document) }}
+                        <svg lucideExternalLink class="size-4 shrink-0" aria-hidden="true"></svg>
+                      </span>
+                    </a>
                   }
                 </div>
               </section>
@@ -125,5 +144,12 @@ export class ProjectDetailComponent {
       this.i18n.language();
       if (project) this.seo.setProject(project);
     });
+  }
+
+  /** Bilingual caption for a supporting document (report cover, certificate…). */
+  documentLabel(document: string): string {
+    return document.includes('attestation')
+      ? this.i18n.t('project.documentAttestation')
+      : this.i18n.t('project.documentReportCover');
   }
 }

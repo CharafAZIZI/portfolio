@@ -1,6 +1,6 @@
 export type Language = 'en' | 'fr';
 export type Theme = 'dark' | 'light';
-export type ProjectKind = 'professional' | 'academic' | 'personal' | 'unverified';
+export type ProjectKind = 'academic' | 'stage' | 'pfa' | 'professional' | 'personal' | 'unverified';
 
 export interface LocalizedText {
   readonly en: string;
@@ -33,6 +33,8 @@ export interface Project {
   readonly challenges: readonly LocalizedText[];
   readonly technologies: readonly string[];
   readonly screenshots: readonly string[];
+  /** Supporting documents (report covers, internship certificates…). */
+  readonly documents?: readonly string[];
   readonly githubUrl?: string;
   readonly demoUrl?: string;
   readonly verificationPending: boolean;

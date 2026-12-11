@@ -15,8 +15,24 @@ export interface ProjectEditorial {
   readonly solution: LocalizedText;
   readonly architecture: LocalizedText;
   readonly technologies?: readonly string[];
-  readonly kind?: ProjectKind;
+  /** Gallery images under public/images/projects/<slug>/… */
+  readonly screenshots?: readonly string[];
+  /** Supporting documents (report covers, internship certificates…). */
+  readonly documents?: readonly string[];
 }
+
+/**
+ * Status badge per project. Internship projects are badged "Stage", the 9raiti
+ * platform (a final-year project, PFA) is badged "PFA", and every other
+ * repository keeps the default academic badge.
+ */
+const projectKinds: Readonly<Record<string, ProjectKind>> = {
+  'cvt-knowledge-ai': 'stage',
+  'conventions-management-spring-boot': 'stage',
+  '9raiti-elearning-platform': 'pfa',
+};
+
+const DEFAULT_KIND: ProjectKind = 'academic';
 
 export const projectEditorial: Readonly<Record<string, ProjectEditorial>> = {
   portfolio: {
@@ -37,7 +53,7 @@ export const projectEditorial: Readonly<Record<string, ProjectEditorial>> = {
       en: 'Angular 21 (standalone components, signals, OnPush) with SSR and prerendered project pages; Tailwind CSS 4 on top of SCSS design tokens; build-time sync scripts for environment values and GitHub projects; EmailJS browser SDK for the contact form with a mail-client fallback; Playwright and Vitest suites wired into GitHub Actions.',
       fr: 'Angular 21 (composants standalone, signaux, OnPush) avec SSR et pages projet prerendues ; Tailwind CSS 4 au-dessus de tokens SCSS ; scripts de synchronisation au build pour les variables d’environnement et les projets GitHub ; SDK EmailJS pour le formulaire de contact avec repli sur le client mail ; suites Playwright et Vitest intégrées à GitHub Actions.',
     },
-    kind: 'personal',
+    
   },
 
   'cvt-knowledge-ai': {
@@ -57,8 +73,19 @@ export const projectEditorial: Readonly<Record<string, ProjectEditorial>> = {
       en: 'Frontend → API Gateway (.NET) → Auth Service (.NET/JWT), Document Service (.NET, SQL Server + MinIO) and AI Service (Python, ChromaDB, Ollama). The Document Service indexes content in ChromaDB; each question retrieves the most relevant passages and feeds them to the local llama3.2:3b model. All services are orchestrated with Docker Compose.',
       fr: 'Frontend → API Gateway (.NET) → Auth Service (.NET/JWT), Document Service (.NET, SQL Server + MinIO) et AI Service (Python, ChromaDB, Ollama). Le Document Service indexe le contenu dans ChromaDB ; à chaque question, les passages les plus pertinents sont récupérés puis fournis au modèle local llama3.2:3b. Tous les services sont orchestrés par Docker Compose.',
     },
-    kind: 'professional',
+    
     technologies: ['Angular', '.NET', 'Python', 'FastAPI', 'RAG', 'ChromaDB', 'Ollama', 'MinIO', 'SQL Server', 'Docker'],
+    screenshots: [
+      'images/projects/cvt-knowledge-ai/screenshot-1.webp',
+      'images/projects/cvt-knowledge-ai/screenshot-2.webp',
+      'images/projects/cvt-knowledge-ai/screenshot-3.webp',
+      'images/projects/cvt-knowledge-ai/screenshot-4.webp',
+      'images/projects/cvt-knowledge-ai/architecture.webp',
+    ],
+    documents: [
+      'images/projects/cvt-knowledge-ai/report-cover.webp',
+      'images/projects/cvt-knowledge-ai/attestation-stage.webp',
+    ],
   },
 
   '9raiti-elearning-platform': {
@@ -78,8 +105,19 @@ export const projectEditorial: Readonly<Record<string, ProjectEditorial>> = {
       en: 'Angular 17 → Ocelot API Gateway (.NET 9) → Users (.NET 9, EF Core, SQL Server), Courses/Quiz (Java 17, Spring Boot 3.2, PostgreSQL, MinIO, Kafka, PDFBox), Notifications (Spring Boot, Kafka consumer, SSE) and AI (FastAPI, scikit-learn). Events flow through Apache Kafka to feed notifications; JWT tokens issued by the users service are verified by the others. Docker Compose runs the whole stack.',
       fr: 'Angular 17 → API Gateway Ocelot (.NET 9) → Utilisateurs (.NET 9, EF Core, SQL Server), Cours/Quiz (Java 17, Spring Boot 3.2, PostgreSQL, MinIO, Kafka, PDFBox), Notifications (Spring Boot, consommateur Kafka, SSE) et IA (FastAPI, scikit-learn). Les événements transitent par Apache Kafka pour alimenter les notifications ; les JWT émis par le service utilisateurs sont vérifiés par les autres services. Docker Compose fait tourner toute la stack.',
     },
-    kind: 'academic',
+    
     technologies: ['Angular', '.NET', 'Spring Boot', 'FastAPI', 'Kafka', 'PostgreSQL', 'SQL Server', 'MinIO', 'Docker'],
+    screenshots: [
+      'images/projects/9raiti-elearning-platform/screenshot-1.webp',
+      'images/projects/9raiti-elearning-platform/screenshot-2.webp',
+      'images/projects/9raiti-elearning-platform/screenshot-3.webp',
+      'images/projects/9raiti-elearning-platform/screenshot-4.webp',
+      'images/projects/9raiti-elearning-platform/screenshot-5.webp',
+      'images/projects/9raiti-elearning-platform/screenshot-6.webp',
+      'images/projects/9raiti-elearning-platform/screenshot-7.webp',
+      'images/projects/9raiti-elearning-platform/architecture.webp',
+    ],
+    documents: ['images/projects/9raiti-elearning-platform/report-cover.webp'],
   },
 
   'conventions-management-spring-boot': {
@@ -99,8 +137,12 @@ export const projectEditorial: Readonly<Record<string, ProjectEditorial>> = {
       en: 'Java 17 with Spring Boot 3.5 (Spring MVC), server-side Thymeleaf views, Spring Security for role-based access, Spring Data JPA with Bean Validation on Microsoft SQL Server, built with the Maven wrapper.',
       fr: 'Java 17 avec Spring Boot 3.5 (Spring MVC), vues Thymeleaf côté serveur, Spring Security pour les accès par rôle, Spring Data JPA avec Bean Validation sur Microsoft SQL Server, build via le wrapper Maven.',
     },
-    kind: 'professional',
+    
     technologies: ['Java', 'Spring Boot', 'Thymeleaf', 'Spring Security', 'SQL Server', 'Maven'],
+    documents: [
+      'images/projects/conventions-management-spring-boot/report-cover.webp',
+      'images/projects/conventions-management-spring-boot/attestation-stage.webp',
+    ],
   },
 
   'symfony-order-form': {
@@ -117,7 +159,7 @@ export const projectEditorial: Readonly<Record<string, ProjectEditorial>> = {
       en: 'Symfony 7.3 MVC with Twig templates, Doctrine ORM 3 and migrations, PHPUnit 12 tests, and a Docker Compose environment (Nginx, PHP-FPM, MySQL, phpMyAdmin) driven by a Makefile.',
       fr: 'Symfony 7.3 en MVC avec templates Twig, Doctrine ORM 3 et migrations, tests PHPUnit 12, et environnement Docker Compose (Nginx, PHP-FPM, MySQL, phpMyAdmin) piloté par un Makefile.',
     },
-    kind: 'personal',
+    
   },
 
   'shop-management-symfony': {
@@ -137,7 +179,7 @@ export const projectEditorial: Readonly<Record<string, ProjectEditorial>> = {
       en: 'Symfony with Doctrine ORM and MySQL, Twig views, Bootstrap and Font Awesome for the interface, session storage for the cart, and services organised behind interfaces for maintainability.',
       fr: 'Symfony avec Doctrine ORM et MySQL, vues Twig, Bootstrap et Font Awesome pour l’interface, stockage en session pour le panier, et services organisés derrière des interfaces pour la maintenabilité.',
     },
-    kind: 'academic',
+    
   },
 
   'tempsense-iot': {
@@ -157,7 +199,7 @@ export const projectEditorial: Readonly<Record<string, ProjectEditorial>> = {
       en: 'Three layers: hardware (DHT11 + ESP8266 with C/C++ firmware), backend (Django REST Framework with SQLite storage) and presentation (web dashboard with HTML/CSS/JavaScript and Tailwind CSS). Two endpoints, POST /api/post/ and GET /api/get/, exchange JSON measurements.',
       fr: 'Trois couches : matérielle (DHT11 + ESP8266 avec firmware C/C++), backend (Django REST Framework avec stockage SQLite) et présentation (tableau de bord web en HTML/CSS/JavaScript et Tailwind CSS). Deux endpoints, POST /api/post/ et GET /api/get/, échangent les mesures en JSON.',
     },
-    kind: 'academic',
+    
     technologies: ['Arduino', 'C++', 'Python', 'Django', 'SQLite', 'Tailwind CSS'],
   },
 
@@ -178,7 +220,7 @@ export const projectEditorial: Readonly<Record<string, ProjectEditorial>> = {
       en: 'Angular CLI 21.0.4 project with the standard workspaces: ng serve for development, ng generate for scaffolding, ng build for production and ng test with Vitest for unit tests.',
       fr: 'Projet Angular CLI 21.0.4 avec les espaces de travail standard : ng serve pour le développement, ng generate pour le scaffolding, ng build pour la production et ng test avec Vitest pour les tests unitaires.',
     },
-    kind: 'personal',
+    
     technologies: ['Angular', 'TypeScript', 'Vitest'],
   },
 
@@ -199,7 +241,7 @@ export const projectEditorial: Readonly<Record<string, ProjectEditorial>> = {
       en: 'ASP.NET Core MVC (.NET 9) with Razor views, Models/ViewModels/Mappers separation, a session manager service injected by DI, AuthFilter and LogActionFilter action filters, Bootstrap 5 and jQuery Validation on the client, and session storage.',
       fr: 'ASP.NET Core MVC (.NET 9) avec vues Razor, séparation Models/ViewModels/Mappers, service de gestion de session injecté par DI, filtres d’action AuthFilter et LogActionFilter, Bootstrap 5 et jQuery Validation côté client, et stockage en session.',
     },
-    kind: 'academic',
+    
     technologies: ['.NET', 'C#', 'Bootstrap', 'MVC'],
   },
 
@@ -220,7 +262,7 @@ export const projectEditorial: Readonly<Record<string, ProjectEditorial>> = {
       en: 'Node.js 18+ project with TypeScript strict configuration, legacy decorators enabled (experimentalDecorators) and npm scripts to run and type-check the project.',
       fr: 'Projet Node.js 18+ avec configuration TypeScript stricte, décorateurs historiques activés (experimentalDecorators) et scripts npm pour exécuter et type-checker le projet.',
     },
-    kind: 'personal',
+    
     technologies: ['TypeScript'],
   },
 
@@ -241,7 +283,7 @@ export const projectEditorial: Readonly<Record<string, ProjectEditorial>> = {
       en: 'Client → API Gateway (:9000, public) → .NET microservice (internal, elearning-net network) → Amazon RDS SQL Server and SMTP. Containers use restart: always; secrets are provided through environment variables rather than versioned files.',
       fr: 'Client → API Gateway (:9000, public) → microservice .NET (interne, réseau elearning-net) → Amazon RDS SQL Server et SMTP. Les conteneurs utilisent restart: always ; les secrets sont fournis par variables d’environnement plutôt que par des fichiers versionnés.',
     },
-    kind: 'academic',
+    
     technologies: ['AWS', 'Docker', '.NET', 'SQL Server', 'JWT'],
   },
 };
@@ -255,6 +297,14 @@ export const pendingCaseStudy: LocalizedText = {
 /** Merges curated editorial content into a synced GitHub project. */
 export function withEditorial(project: Project): Project {
   const editorial = projectEditorial[project.slug];
-  if (!editorial) return project;
-  return { ...project, ...editorial, verificationPending: false };
+  // Status badge: internship projects, the PFA, academic default for the rest.
+  const kind = projectKinds[project.slug] ?? DEFAULT_KIND;
+  if (!editorial) return { ...project, kind };
+  return {
+    ...project,
+    ...editorial,
+    kind,
+    screenshots: editorial.screenshots ?? project.screenshots,
+    verificationPending: false,
+  };
 }

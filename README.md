@@ -86,6 +86,8 @@ The **Projects** section is generated from your public GitHub repositories:
 
 - Repositories without that block keep their GitHub description and are badged **In progress** — nothing is invented, and the case-study link stays disabled until the README exists.
 - Add a new repo → next sync picks it up automatically (no code change).
+- Each project also carries a **kind badge** — **Stage** (internship projects: CVT Knowledge AI, Conventions Management), **PFA** (final-year project: 9raiti) — every other repository defaults to **Académique**. The mapping lives in `projectKinds` in `src/app/core/data/project-editorial.ts`.
+- Project galleries (screenshots, architecture diagrams) and official documents (report covers, internship certificates) live under `public/images/projects/<slug>/` and are referenced in the same editorial file (`screenshots` / `documents`). To import a batch of photos, drop the folders in `public/images/experience/` and run `node scripts/import-experience-images.mjs`.
 
 When it runs:
 

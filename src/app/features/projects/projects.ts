@@ -70,6 +70,10 @@ export class ProjectsComponent {
 
   kindLabel(kind: ProjectKind): string {
     switch (kind) {
+      case 'stage':
+        return this.i18n.t('projects.stage');
+      case 'pfa':
+        return this.i18n.t('projects.pfa');
       case 'professional':
         return this.i18n.t('projects.professional');
       case 'academic':
