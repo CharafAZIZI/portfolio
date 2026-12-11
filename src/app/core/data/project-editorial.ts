@@ -285,6 +285,12 @@ export const projectEditorial: Readonly<Record<string, ProjectEditorial>> = {
     },
     
     technologies: ['AWS', 'Docker', '.NET', 'SQL Server', 'JWT'],
+    screenshots: [
+      'images/projects/9raiti-aws-deployment/architecture-global.webp',
+      'images/projects/9raiti-aws-deployment/architecture-finale.webp',
+      'images/projects/9raiti-aws-deployment/slide-functional-tests.webp',
+      'images/projects/9raiti-aws-deployment/slide-profile.webp',
+    ],
   },
 };
 
