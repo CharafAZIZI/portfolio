@@ -220,3 +220,32 @@ test('crawler files are available', async ({ request }) => {
   expect(sitemap.ok()).toBe(true);
   expect(await robots.text()).toContain('User-agent: *');
 });
+
+test('project gallery lightbox opens on the first image and navigates through the set', async ({ page }) => {
+  await page.goto('/projects/cvt-knowledge-ai');
+  await page.evaluate(() => window.scrollTo(0, document.body.scrollHeight));
+  await page.waitForTimeout(800);
+
+  const galleryImages = page.locator('button:has(img[src*="images/projects/"])');
+  await expect(galleryImages.first()).toBeVisible();
+
+  // Opening on the FIRST image (index 0) must work.
+  await galleryImages.first().click();
+  const lightbox = page.locator('.lightbox');
+  await expect(lightbox).toBeVisible();
+  await expect(page.locator('.lightbox-counter')).toHaveText('1 / 5');
+  await expect(page.locator('.lightbox-image')).toHaveAttribute('src', /cvt-knowledge-ai\/screenshot-1\.webp$/);
+
+  // Arrows, keyboard and wrap-around.
+  await page.locator('.lightbox-next').click();
+  await expect(page.locator('.lightbox-counter')).toHaveText('2 / 5');
+  await page.keyboard.press('ArrowLeft');
+  await expect(page.locator('.lightbox-counter')).toHaveText('1 / 5');
+  await page.keyboard.press('ArrowLeft');
+  await expect(page.locator('.lightbox-counter')).toHaveText('5 / 5');
+
+  // Escape closes and restores the page scroll.
+  await page.keyboard.press('Escape');
+  await expect(lightbox).toHaveCount(0);
+  expect(await page.evaluate(() => document.body.style.overflow)).toBe('');
+});

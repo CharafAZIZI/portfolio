@@ -48,6 +48,12 @@
   --ring: #38bdf8;
   --danger: #f87171;
 
+  /* Status semantics — active (green) / in progress (orange) */
+  --success: #4ade80;
+  --success-soft: color-mix(in oklab, #4ade80 12%, transparent);
+  --warning: #fb923c;
+  --warning-soft: color-mix(in oklab, #fb923c 12%, transparent);
+
   /* Selection tint + decorative hairline grids */
   --selection-bg: color-mix(in oklab, var(--accent) 26%, transparent);
   --grid-line: color-mix(in oklab, var(--border) 70%, transparent);
@@ -122,6 +128,12 @@ html[data-theme='light'] {
   --border-strong: #cbd5e1;
   --ring: #2563eb;
   --danger: #dc2626;
+
+  /* Status semantics — darker tones keep contrast on the light palette */
+  --success: #16a34a;
+  --success-soft: color-mix(in oklab, #16a34a 10%, transparent);
+  --warning: #ea580c;
+  --warning-soft: color-mix(in oklab, #ea580c 10%, transparent);
 
   /* Selection tint + decorative hairline grids */
   --selection-bg: color-mix(in oklab, var(--accent) 20%, transparent);

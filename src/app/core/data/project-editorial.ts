@@ -30,6 +30,8 @@ const projectKinds: Readonly<Record<string, ProjectKind>> = {
   'cvt-knowledge-ai': 'stage',
   'conventions-management-spring-boot': 'stage',
   '9raiti-elearning-platform': 'pfa',
+  // Same PFA, but this repository only covers the AWS hosting part.
+  '9raiti-aws-deployment': 'pfa',
 };
 
 const DEFAULT_KIND: ProjectKind = 'academic';
