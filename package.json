@@ -17,7 +17,7 @@
     "serve:ssr:portfolio": "node dist/portfolio/server/server.mjs"
   },
   "private": true,
-  "packageManager": "npm@11.6.2",
+  "packageManager": "npm@11.7.0",
   "dependencies": {
     "@angular/common": "^21.0.0",
     "@angular/compiler": "^21.0.0",
