@@ -1,6 +1,17 @@
 import { expect, test } from '@playwright/test';
 import { portfolioConfig } from '../src/app/core/config/portfolio.config';
 
+/**
+ * Delivery path depends on the build-time EmailJS configuration: real delivery
+ * when the three values are set (.env locally, CI variables in production),
+ * the mail-client fallback otherwise. CI builds without .env → fallback.
+ */
+const emailjsConfigured = Boolean(
+  portfolioConfig.emailjs.serviceId.trim() &&
+    portfolioConfig.emailjs.templateId.trim() &&
+    portfolioConfig.emailjs.publicKey.trim(),
+);
+
 test('home renders with metadata and no browser errors', async ({ page }) => {
   const errors: string[] = [];
   page.on('pageerror', (error) => errors.push(error.message));
@@ -78,7 +89,12 @@ test('contact form keeps the send button disabled until every field is valid', a
 
   await page.getByRole('button', { name: 'Send message' }).click();
 
-  await expect(page.locator('#contact form').getByRole('status')).toContainText('Your message has been sent. Thank you!');
+  // Delivery path depends on the build-time EmailJS configuration.
+  await expect(page.locator('#contact form').getByRole('status')).toContainText(
+    emailjsConfigured
+      ? 'Your message has been sent. Thank you!'
+      : 'Your mail app should now open with the message ready to send.',
+  );
   await expect(page.locator('[aria-invalid="true"]')).toHaveCount(0);
   // With EmailJS configured the form calls the provider; without it, the call
   // count is 0 and the mail-client fallback takes over (covered in unit tests).
@@ -88,6 +104,9 @@ test('contact form keeps the send button disabled until every field is valid', a
 });
 
 test('contact form shows a clear error state with a retry when delivery fails', async ({ page }) => {
+  // The failure path only exists when EmailJS is configured; without it the
+  // mail-client fallback always succeeds (covered by the unit tests instead).
+  test.skip(!emailjsConfigured, 'EmailJS is not configured in this build: the mail-client fallback has no failure path.');
   await interceptEmailJs(page, 400);
   await page.goto('/#contact');
   await page.locator('[formcontrolname="name"]').fill('Recruiter Test');
