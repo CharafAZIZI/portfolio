@@ -145,7 +145,10 @@ async function readPortfolioBlock(repo) {
     });
     if (!response.ok) return null;
     const readme = await response.text();
-    const match = readme.match(/<!--\s*portfolio([\s\S]*?)-->/i);
+    // Fenced code blocks are ignored: a README documenting the block format with
+    // an example must not be mistaken for real project data.
+    const withoutFences = readme.replace(/^.*```[\s\S]*?```.*$/gm, '');
+    const match = withoutFences.match(/<!--\s*portfolio([\s\S]*?)-->/i);
     return match ? parseBlock(match[1]) : null;
   } catch {
     return null;

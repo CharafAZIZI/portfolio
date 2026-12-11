@@ -13,6 +13,15 @@ import { GithubIconComponent } from '../../shared/components/icons/github-icon';
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     @if (project(); as project) {
+      @if (project.verificationPending) {
+        <!-- Not published yet: no technical detail is exposed for this project. -->
+        <div class="site-container py-24 text-center">
+          <p class="font-mono text-xs tracking-[0.18em] text-accent uppercase">{{ i18n.t('projects.subtitle') }}</p>
+          <h1 class="mt-4 font-heading text-4xl font-semibold text-foreground">{{ project.name }}</h1>
+          <p class="mx-auto mt-6 max-w-md text-sm leading-6 text-muted">{{ i18n.t('projects.caseStudySoon') }}</p>
+          <a routerLink="/" fragment="projects" class="button-primary mt-8">{{ i18n.t('nav.projects') }}</a>
+        </div>
+      } @else {
       <article class="pb-20">
         <header class="border-b border-border bg-surface/40">
           <div appReveal class="site-container py-14 md:py-20">
@@ -84,6 +93,7 @@ import { GithubIconComponent } from '../../shared/components/icons/github-icon';
           </aside>
         </div>
       </article>
+      }
     } @else {
       <div class="site-container py-24">
         <h1 class="font-heading text-4xl font-semibold">{{ i18n.t('project.notFound') }}</h1>

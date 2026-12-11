@@ -20,17 +20,21 @@ import { SpotlightDirective } from '../../shared/directives/spotlight';
           @for (project of projects; track project.slug) {
             <article appReveal [appRevealDelay]="($index % 3) * 90" appSpotlight class="project-card spotlight-card group">
               <div class="mb-6 flex items-start justify-between gap-4">
-                @if (kindLabel(project.kind)) {
-                  <span class="rounded-full border border-border px-2.5 py-1 font-mono text-[10px] tracking-wider text-muted uppercase">{{ kindLabel(project.kind) }}</span>
-                }
+                <span class="flex items-center gap-2">
+                  @if (kindLabel(project.kind)) {
+                    <span class="rounded-full border border-border px-2.5 py-1 font-mono text-[10px] tracking-wider text-muted uppercase">{{ kindLabel(project.kind) }}</span>
+                  }
+                  <span
+                    class="status-badge"
+                    [class.status-badge-active]="!project.verificationPending"
+                    [class.status-badge-progress]="project.verificationPending"
+                  >{{ i18n.t(project.verificationPending ? 'projects.statusInProgress' : 'projects.statusActive') }}</span>
+                </span>
                 <span class="font-mono text-xs text-muted/60">0{{ $index + 1 }}</span>
               </div>
               <h3 class="font-heading text-2xl font-semibold tracking-tight text-foreground">{{ project.name }}</h3>
               @if (i18n.localized(project.summary)) {
                 <p class="mt-4 flex-1 text-sm leading-6 text-muted">{{ i18n.localized(project.summary) }}</p>
-              }
-              @if (project.verificationPending) {
-                <p class="mt-4 border-l-2 border-accent/60 pl-3 text-xs leading-5 text-muted">{{ i18n.t('projects.caseStudySoon') }}</p>
               }
               @if (project.technologies.length) {
                 <ul class="mt-5 flex flex-wrap gap-2">
@@ -42,10 +46,17 @@ import { SpotlightDirective } from '../../shared/directives/spotlight';
                   }
                 </ul>
               }
-              <a [routerLink]="['/projects', project.slug]" class="mt-7 inline-flex items-center gap-2 text-sm font-semibold text-primary transition-colors group-hover:text-accent">
-                {{ i18n.t('projects.viewCase') }}<svg lucideArrowUpRight class="size-4 transition-transform group-hover:translate-x-0.5 group-hover:-translate-y-0.5" aria-hidden="true"></svg>
-                <span class="sr-only">— {{ project.name }}</span>
-              </a>
+              @if (project.verificationPending) {
+                <!-- Access disabled: the case study is not published yet. -->
+                <p class="project-card-disabled mt-7" aria-disabled="true">
+                  {{ i18n.t('projects.caseStudySoon') }}
+                </p>
+              } @else {
+                <a [routerLink]="['/projects', project.slug]" class="mt-7 inline-flex items-center gap-2 text-sm font-semibold text-primary transition-colors group-hover:text-accent">
+                  {{ i18n.t('projects.viewCase') }}<svg lucideArrowUpRight class="size-4 transition-transform group-hover:translate-x-0.5 group-hover:-translate-y-0.5" aria-hidden="true"></svg>
+                  <span class="sr-only">— {{ project.name }}</span>
+                </a>
+              }
             </article>
           }
         </div>

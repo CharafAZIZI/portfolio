@@ -57,16 +57,25 @@ async function interceptEmailJs(
   return requests;
 }
 
-test('contact form delivers through the configured provider on success', async ({ page }) => {
+test('contact form keeps the send button disabled until every field is valid', async ({ page }) => {
   const emailjsRequests = await interceptEmailJs(page, 200);
   await page.goto('/#contact');
-  await page.getByRole('button', { name: 'Send message' }).click();
-  await expect(page.locator('[aria-invalid="true"]')).toHaveCount(4);
+
+  // Nothing filled: the button is disabled.
+  await expect(page.getByRole('button', { name: 'Send message' })).toBeDisabled();
 
   await page.locator('[formcontrolname="name"]').fill('Recruiter Test');
-  await page.locator('[formcontrolname="email"]').fill('recruiter@example.com');
+  await page.locator('[formcontrolname="email"]').fill('not-an-email');
   await page.locator('[formcontrolname="subject"]').fill('Internship opportunity');
+  await page.locator('[formcontrolname="message"]').fill('Too short');
+  await page.getByRole('heading', { level: 2 }).first().click();
+  await expect(page.locator('[aria-invalid="true"]')).toHaveCount(2);
+  await expect(page.getByRole('button', { name: 'Send message' })).toBeDisabled();
+
+  await page.locator('[formcontrolname="email"]').fill('recruiter@example.com');
   await page.locator('[formcontrolname="message"]').fill('This is a validation test message with enough detail.');
+  await expect(page.getByRole('button', { name: 'Send message' })).toBeEnabled();
+
   await page.getByRole('button', { name: 'Send message' }).click();
 
   await expect(page.locator('#contact form').getByRole('status')).toContainText('Your message has been sent. Thank you!');

@@ -9,7 +9,7 @@ The site is fully bilingual (**English / French**), ships with **dark and light 
 - **Hero** — profile, availability, and a direct route to the CV (download or read online).
 - **About** — engineering focus areas.
 - **Experience** — professional internships (DSIT Berkane, DEKRA Maroc, DGNTI, Pachalik d'Ahfir) with the real stack of each mission.
-- **Projects** — five case studies with their own pages; details that still await verification are marked "Case study coming soon" rather than invented.
+- **Projects** — every public GitHub repository as a case study with its own page. Projects are badged **Active** (case study published) or **In progress** (no README yet — access to the case study is disabled and nothing is invented).
 - **Technical toolkit** — frontend, backend, AI & data, architecture, databases, and DevOps skills.
 - **Education** and a **digital business card** (vCard download; QR code appears once a public URL is configured).
 - **Contact** — a validated form that delivers by email, or opens your mail client as a fallback, plus a copy-to-clipboard address.
@@ -84,7 +84,7 @@ The **Projects** section is generated from your public GitHub repositories:
   -->
   ```
 
-- Repositories without that block keep their GitHub description and are honestly marked **"Case study coming soon"** — nothing is invented.
+- Repositories without that block keep their GitHub description and are badged **In progress** — nothing is invented, and the case-study link stays disabled until the README exists.
 - Add a new repo → next sync picks it up automatically (no code change).
 
 When it runs:

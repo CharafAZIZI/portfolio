@@ -223,7 +223,7 @@ function stripProtocol(url: string): string {
               <p class="form-status" role="status">{{ feedback() }}</p>
             }
 
-            <button type="submit" class="button-primary" [disabled]="submitting()">
+            <button type="submit" class="button-primary" [disabled]="form.invalid || submitting()">
               @if (submitting()) {
                 <span class="spinner" aria-hidden="true"></span>
               } @else {
