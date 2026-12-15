@@ -117,7 +117,11 @@ export class BusinessCardComponent {
   }
 
   private async generateQrCode(): Promise<void> {
-    const QRCode = await import('qrcode');
+    // `qrcode` is CommonJS: production bundles expose it under `default`,
+    // while the dev server also spreads its named exports. Handle both.
+    type QrCodeApi = typeof import('qrcode');
+    const imported = (await import('qrcode')) as QrCodeApi & { default?: QrCodeApi };
+    const QRCode = imported.default ?? imported;
     const dataUrl = await QRCode.toDataURL(this.publicUrl, {
       errorCorrectionLevel: 'M',
       margin: 2,
