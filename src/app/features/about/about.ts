@@ -5,16 +5,22 @@ import { aboutParagraphs, cvDocumentUrl, experiences, projects, skillCategories 
 import { TranslationService } from '../../core/services/translation.service';
 import { SectionHeadingComponent } from '../../shared/components/section-heading';
 import { RevealDirective } from '../../shared/directives/reveal';
+import { SpotlightDirective } from '../../shared/directives/spotlight';
+import { MagneticDirective } from '../../shared/directives/magnetic';
 import { StatCounterComponent } from '../../shared/components/stat-counter';
 
 @Component({
   selector: 'app-about',
-  imports: [SectionHeadingComponent, RevealDirective, StatCounterComponent, LucideBlocks, LucideBrainCircuit, LucideCode2, LucideDownload, LucideEye, LucideNetwork],
+  imports: [SectionHeadingComponent, RevealDirective, SpotlightDirective, MagneticDirective, StatCounterComponent, LucideBlocks, LucideBrainCircuit, LucideCode2, LucideDownload, LucideEye, LucideNetwork],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     <section id="about" class="section-shell scroll-mt-20">
       <div class="site-container">
         <app-section-heading [eyebrow]="i18n.t('about.subtitle')" [title]="i18n.t('about.title')" />
+        <div appReveal class="about-status">
+          <span class="hero-status-dot size-2 shrink-0 rounded-full bg-accent" aria-hidden="true"></span>
+          <span>{{ i18n.t('hero.availability') }}</span>
+        </div>
         <div class="grid gap-10 lg:grid-cols-[1.15fr_0.85fr] lg:gap-16">
           <div appReveal class="space-y-5 text-base leading-8 text-muted md:text-lg">
             @for (paragraph of paragraphs; track paragraph.en) {
@@ -66,7 +72,7 @@ import { StatCounterComponent } from '../../shared/components/stat-counter';
         <!-- Focus areas as horizontal boxes, below the counters -->
         <div class="focus-grid">
           @for (focus of focusAreas; track focus.title.en) {
-            <div appReveal [appRevealDelay]="$index * 80" class="focus-card">
+            <div appReveal [appRevealDelay]="$index * 80" appSpotlight class="focus-card spotlight-card">
               <span class="focus-icon">
                 @switch (focus.icon) {
                   @case ('code') { <svg lucideCode2 class="size-5" aria-hidden="true"></svg> }
@@ -82,10 +88,10 @@ import { StatCounterComponent } from '../../shared/components/stat-counter';
         </div>
 
         <div class="mt-12 flex flex-wrap justify-center gap-3">
-          <a [href]="cvDocumentUrl" download="CV_Azizi_Charaf.pdf" class="button-primary">
+          <a [href]="cvDocumentUrl" download="CV_Azizi_Charaf.pdf" class="button-primary" appMagnetic>
             <svg lucideDownload class="size-4" aria-hidden="true"></svg>{{ i18n.t('nav.downloadCv') }}
           </a>
-          <a [href]="cvDocumentUrl" target="_blank" rel="noopener noreferrer" class="button-secondary">
+          <a [href]="cvDocumentUrl" target="_blank" rel="noopener noreferrer" class="button-secondary" appMagnetic>
             <svg lucideEye class="size-4" aria-hidden="true"></svg>{{ i18n.t('nav.viewCv') }}
           </a>
         </div>

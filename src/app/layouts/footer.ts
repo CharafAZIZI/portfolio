@@ -1,20 +1,40 @@
 import { ChangeDetectionStrategy, Component, inject } from '@angular/core';
 import { RouterLink } from '@angular/router';
-import { LucideArrowUp, LucideMail } from '@lucide/angular';
+import { LucideDownload, LucideMail } from '@lucide/angular';
 import { portfolioConfig } from '../core/config/portfolio.config';
-import { githubProfileUrl, linkedInProfileUrl } from '../core/data/portfolio.data';
+import { cvDocumentUrl, githubProfileUrl, linkedInProfileUrl } from '../core/data/portfolio.data';
 import { TranslationService } from '../core/services/translation.service';
 import { GithubIconComponent } from '../shared/components/icons/github-icon';
 import { LinkedinIconComponent } from '../shared/components/icons/linkedin-icon';
+import { MagneticDirective } from '../shared/directives/magnetic';
+import { RevealDirective } from '../shared/directives/reveal';
 
 @Component({
   selector: 'app-footer',
-  imports: [RouterLink, GithubIconComponent, LinkedinIconComponent, LucideArrowUp, LucideMail],
+  imports: [RouterLink, RevealDirective, MagneticDirective, GithubIconComponent, LinkedinIconComponent, LucideDownload, LucideMail],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
-    <footer class="hairline-t relative bg-surface">
-      <div class="site-container grid gap-10 py-12 md:grid-cols-[1.5fr_1fr_auto] md:items-start">
-        <div>
+    <footer class="hairline-t relative overflow-hidden bg-surface">
+      <div class="footer-glow" aria-hidden="true"></div>
+
+      <div class="site-container py-14 md:py-20">
+        <div appReveal class="footer-cta">
+          <p class="footer-eyebrow">{{ i18n.t('footer.ctaEyebrow') }}</p>
+          <h2 class="footer-title">{{ i18n.t('footer.ctaTitle') }}</h2>
+          <p class="footer-lead">{{ i18n.t('footer.ctaLead') }}</p>
+          <div class="mt-7 flex flex-wrap gap-3">
+            <a [href]="'mailto:' + contactEmail" class="button-primary" appMagnetic>
+              <svg lucideMail class="size-4" aria-hidden="true"></svg>{{ i18n.t('hero.contact') }}
+            </a>
+            <a [href]="cvDocumentUrl" download="CV_Azizi_Charaf.pdf" class="button-secondary" appMagnetic>
+              <svg lucideDownload class="size-4" aria-hidden="true"></svg>{{ i18n.t('nav.downloadCv') }}
+            </a>
+          </div>
+        </div>
+      </div>
+
+      <div class="site-container grid gap-10 border-t border-border/70 py-12 md:grid-cols-[1.5fr_1fr_auto] md:items-start">
+        <div appReveal>
           <a routerLink="/" class="inline-flex items-center gap-3">
             <span class="brand-logo">
               <span class="brand-logo-inner">
@@ -31,33 +51,35 @@ import { LinkedinIconComponent } from '../shared/components/icons/linkedin-icon'
           <p class="mt-2 text-sm text-muted">{{ i18n.t('common.location') }}</p>
         </div>
 
-        <nav class="flex flex-col gap-3 text-sm" [attr.aria-label]="i18n.t('footer.navLabel')">
+        <nav appReveal [appRevealDelay]="80" class="flex flex-col gap-3 text-sm" [attr.aria-label]="i18n.t('footer.navLabel')">
           @for (item of navItems; track item.fragment) {
             <a [routerLink]="['/']" [fragment]="item.fragment" class="footer-link">{{ i18n.t(item.label) }}</a>
           }
         </nav>
 
-        <div class="flex flex-col gap-4">
+        <div appReveal [appRevealDelay]="140" class="flex flex-col gap-4">
           <div class="flex items-center gap-2">
-            <a [href]="githubUrl" target="_blank" rel="noopener noreferrer" class="icon-button brand-github" [attr.aria-label]="i18n.t('footer.github')">
+            <a [href]="githubUrl" target="_blank" rel="noopener noreferrer" class="icon-button brand-github" [attr.aria-label]="i18n.t('footer.github')" appMagnetic [appMagneticStrength]="0.2">
               <app-github-icon [size]="18" />
             </a>
-            <a [href]="linkedInUrl" target="_blank" rel="noopener noreferrer" class="icon-button brand-linkedin" [attr.aria-label]="i18n.t('footer.linkedin')">
+            <a [href]="linkedInUrl" target="_blank" rel="noopener noreferrer" class="icon-button brand-linkedin" [attr.aria-label]="i18n.t('footer.linkedin')" appMagnetic [appMagneticStrength]="0.2">
               <app-linkedin-icon [size]="18" />
             </a>
-            <a [href]="'mailto:' + contactEmail" class="icon-button" [attr.aria-label]="i18n.t('footer.email')">
+            <a [href]="'mailto:' + contactEmail" class="icon-button" [attr.aria-label]="i18n.t('footer.email')" appMagnetic [appMagneticStrength]="0.2">
               <svg lucideMail class="size-4" aria-hidden="true"></svg>
             </a>
-            <button type="button" class="icon-button" (click)="backToTop()" [attr.aria-label]="i18n.t('footer.backToTop')">
-              <svg lucideArrowUp class="size-4" aria-hidden="true"></svg>
-            </button>
           </div>
           <a [href]="'mailto:' + contactEmail" class="footer-link break-all">{{ contactEmail }}</a>
         </div>
       </div>
 
+      <p class="footer-wordmark" aria-hidden="true">Charaf Azizi</p>
+
       <div class="border-t border-border">
-        <div class="site-container py-5 text-center text-xs text-muted">© 2026 Charaf Azizi. {{ i18n.t('footer.rights') }}</div>
+        <div class="site-container flex flex-col items-center justify-between gap-2 py-5 text-center text-xs text-muted sm:flex-row sm:text-left">
+          <span>© 2026 Charaf Azizi. {{ i18n.t('footer.rights') }}</span>
+          <span class="font-mono tracking-wide">Angular · TypeScript · SCSS</span>
+        </div>
       </div>
     </footer>
   `,
@@ -67,6 +89,7 @@ export class FooterComponent {
   readonly githubUrl = githubProfileUrl;
   readonly linkedInUrl = linkedInProfileUrl;
   readonly contactEmail = portfolioConfig.contactEmail;
+  readonly cvDocumentUrl = cvDocumentUrl;
   readonly navItems = [
     { fragment: 'about', label: 'nav.about' },
     { fragment: 'experience', label: 'nav.experience' },
@@ -75,8 +98,4 @@ export class FooterComponent {
     { fragment: 'education', label: 'nav.education' },
     { fragment: 'contact', label: 'nav.contact' },
   ] as const;
-
-  backToTop(): void {
-    window.scrollTo({ top: 0, behavior: 'smooth' });
-  }
 }

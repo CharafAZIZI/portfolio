@@ -18,6 +18,7 @@ import { TranslationKey } from '../../core/i18n/translations';
 import { TranslationService } from '../../core/services/translation.service';
 import { SectionHeadingComponent } from '../../shared/components/section-heading';
 import { RevealDirective } from '../../shared/directives/reveal';
+import { MagneticDirective } from '../../shared/directives/magnetic';
 import { GithubIconComponent } from '../../shared/components/icons/github-icon';
 import { LinkedinIconComponent } from '../../shared/components/icons/linkedin-icon';
 
@@ -35,6 +36,7 @@ function stripProtocol(url: string): string {
   imports: [
     SectionHeadingComponent,
     RevealDirective,
+    MagneticDirective,
     ReactiveFormsModule,
     GithubIconComponent,
     LinkedinIconComponent,
@@ -58,6 +60,13 @@ function stripProtocol(url: string): string {
         />
         <div class="grid gap-10 lg:grid-cols-[0.65fr_1.35fr] lg:gap-16">
           <div appReveal class="flex flex-col gap-3">
+            <div class="contact-availability">
+              <span class="hero-status-dot size-2 shrink-0 rounded-full bg-accent" aria-hidden="true"></span>
+              <div>
+                <p class="contact-card-label">{{ i18n.t('contact.availability') }}</p>
+                <p class="contact-availability-text">{{ i18n.t('hero.availability') }}</p>
+              </div>
+            </div>
             <div class="contact-card">
               <a [href]="'mailto:' + contactEmail" class="contact-card-main">
                 <span class="contact-card-icon">
@@ -115,7 +124,7 @@ function stripProtocol(url: string): string {
             </a>
           </div>
 
-          <form appReveal [appRevealDelay]="120" [formGroup]="form" (ngSubmit)="submit()" class="space-y-5" novalidate>
+          <form appReveal [appRevealDelay]="120" [formGroup]="form" (ngSubmit)="submit()" class="contact-form-panel space-y-5" novalidate>
             <!-- Honeypot: hidden from humans, filled only by bots; a filled value silently aborts the send. -->
             <input
               formControlName="website"
@@ -223,7 +232,7 @@ function stripProtocol(url: string): string {
               <p class="form-status" role="status">{{ feedback() }}</p>
             }
 
-            <button type="submit" class="button-primary" [disabled]="form.invalid || submitting()">
+            <button type="submit" class="button-primary" [disabled]="form.invalid || submitting()" appMagnetic>
               @if (submitting()) {
                 <span class="spinner" aria-hidden="true"></span>
               } @else {

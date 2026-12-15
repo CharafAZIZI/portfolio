@@ -1,10 +1,11 @@
 import { ChangeDetectionStrategy, Component, ElementRef, computed, effect, inject, input, signal } from '@angular/core';
 import { RouterLink } from '@angular/router';
-import { LucideArrowLeft, LucideChevronLeft, LucideChevronRight, LucideExternalLink, LucideMaximize, LucideX } from '@lucide/angular';
+import { LucideArrowLeft, LucideArrowUpRight, LucideChevronLeft, LucideChevronRight, LucideExternalLink, LucideMaximize, LucideX } from '@lucide/angular';
 import { projects } from '../../core/data/portfolio.data';
 import { SeoService } from '../../core/services/seo.service';
 import { TranslationService } from '../../core/services/translation.service';
 import { RevealDirective } from '../../shared/directives/reveal';
+import { MagneticDirective } from '../../shared/directives/magnetic';
 import { GithubIconComponent } from '../../shared/components/icons/github-icon';
 
 @Component({
@@ -12,8 +13,10 @@ import { GithubIconComponent } from '../../shared/components/icons/github-icon';
   imports: [
     RouterLink,
     RevealDirective,
+    MagneticDirective,
     GithubIconComponent,
     LucideArrowLeft,
+    LucideArrowUpRight,
     LucideExternalLink,
     LucideMaximize,
     LucideX,
@@ -36,7 +39,7 @@ import { GithubIconComponent } from '../../shared/components/icons/github-icon';
         </div>
       } @else {
       <article class="pb-20">
-        <header class="border-b border-border bg-surface/40">
+        <header class="project-hero border-b border-border bg-surface/40">
           <div appReveal class="site-container py-14 md:py-20">
             <a routerLink="/" fragment="projects" class="inline-flex items-center gap-2 text-sm font-medium text-muted transition-colors hover:text-foreground">
               <svg lucideArrowLeft class="size-4" aria-hidden="true"></svg>{{ i18n.t('nav.projects') }}
@@ -75,9 +78,9 @@ import { GithubIconComponent } from '../../shared/components/icons/github-icon';
                 <h2 class="font-heading text-2xl font-semibold text-foreground">{{ i18n.t('project.documents') }}</h2>
                 <div class="mt-5 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
                   @for (document of project.documents; track document) {
-                    <a [href]="document" target="_blank" rel="noopener noreferrer" class="group block overflow-hidden rounded-[var(--radius-card)] border border-border bg-surface transition-colors hover:border-accent/50">
+                    <a [href]="document" target="_blank" rel="noopener noreferrer" class="project-document group block overflow-hidden rounded-[var(--radius-card)] border border-border bg-surface transition-colors hover:border-accent/50">
                       <div class="aspect-[3/4] overflow-hidden bg-background">
-                        <img [src]="document" [alt]="project.name" width="300" height="400" loading="lazy" class="size-full object-contain" />
+                        <img [src]="document" [alt]="project.name" width="300" height="400" loading="lazy" class="project-document-image size-full object-contain" />
                       </div>
                       <span class="flex items-center justify-between gap-2 border-t border-border px-4 py-3 text-sm font-medium text-muted group-hover:text-foreground">
                         {{ documentLabel(document) }}
@@ -97,11 +100,11 @@ import { GithubIconComponent } from '../../shared/components/icons/github-icon';
                   @for (screenshot of project.screenshots; track $index) {
                     <button
                       type="button"
-                      class="group relative block aspect-video w-full overflow-hidden rounded-[var(--radius-card)] border border-border bg-surface transition-colors hover:border-accent/50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+                      class="project-gallery-item group relative block aspect-video w-full overflow-hidden rounded-[var(--radius-card)] border border-border bg-surface transition-colors hover:border-accent/50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
                       (click)="openLightbox($index)"
                       [attr.aria-label]="i18n.t('project.openImage')"
                     >
-                      <img [src]="screenshot" [alt]="project.name" width="800" height="450" loading="lazy" class="size-full object-cover" />
+                      <img [src]="screenshot" [alt]="project.name" width="800" height="450" loading="lazy" class="project-gallery-image size-full object-cover" />
                       <span class="pointer-events-none absolute inset-0 flex items-center justify-center bg-background/70 opacity-0 transition-opacity group-hover:opacity-100 group-focus-visible:opacity-100">
                         <svg lucideMaximize class="size-8 text-foreground" aria-hidden="true"></svg>
                       </span>
@@ -128,11 +131,25 @@ import { GithubIconComponent } from '../../shared/components/icons/github-icon';
                 <a [href]="project.githubUrl" target="_blank" rel="noopener noreferrer" class="button-secondary brand-github w-full"><app-github-icon [size]="16" />GitHub</a>
               }
               @if (project.demoUrl) {
-                <a [href]="project.demoUrl" target="_blank" rel="noopener noreferrer" class="button-primary w-full"><svg lucideExternalLink class="size-4" aria-hidden="true"></svg>{{ i18n.t('project.demo') }}</a>
+                <a [href]="project.demoUrl" target="_blank" rel="noopener noreferrer" class="button-primary w-full" appMagnetic><svg lucideExternalLink class="size-4" aria-hidden="true"></svg>{{ i18n.t('project.demo') }}</a>
               }
             </div>
           </aside>
         </div>
+
+        @if (nextProject(); as next) {
+          <div class="site-container mt-16">
+            <a [routerLink]="['/projects', next.slug]" class="next-project group">
+              <span class="next-project-label">{{ i18n.t('project.next') }}</span>
+              <span class="next-project-name">
+                {{ next.name }}
+                <span class="next-project-arrow" aria-hidden="true">
+                  <svg lucideArrowUpRight class="size-5"></svg>
+                </span>
+              </span>
+            </a>
+          </div>
+        }
       </article>
 
       @if (lightboxPosition(); as position) {
@@ -178,6 +195,13 @@ export class ProjectDetailComponent {
   private readonly elementRef = inject(ElementRef);
   readonly slug = input.required<string>();
   readonly project = computed(() => projects.find((project) => project.slug === this.slug()));
+  readonly nextProject = computed(() => {
+    const current = this.project();
+    if (!current || current.verificationPending) return null;
+    const published = projects.filter((project) => !project.verificationPending);
+    const index = published.findIndex((project) => project.slug === current.slug);
+    return index >= 0 ? published[(index + 1) % published.length] : null;
+  });
   readonly sections = computed(() => {
     const project = this.project();
     if (!project) return [];

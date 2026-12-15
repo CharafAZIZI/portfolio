@@ -255,6 +255,91 @@
   }
 }
 
+/* Hero headline line rise — clipped by .hero-line, driven by --stagger */
+@keyframes line-rise {
+  from {
+    transform: translate3d(0, 110%, 0);
+  }
+
+  to {
+    transform: translate3d(0, 0, 0);
+  }
+}
+
+/* Slow gradient drift across the hero name (background-position only) */
+@keyframes gradient-pan {
+  from {
+    background-position: 0% 50%;
+  }
+
+  to {
+    background-position: 100% 50%;
+  }
+}
+
+/* Expanding pulse on live status dots */
+@keyframes status-ping {
+  0% {
+    opacity: 0.55;
+    transform: scale(1);
+  }
+
+  70%,
+  100% {
+    opacity: 0;
+    transform: scale(2.5);
+  }
+}
+
+/* Mobile menu links enter one after another */
+@keyframes menu-item-in {
+  from {
+    opacity: 0;
+    transform: translate3d(0, 8px, 0);
+  }
+
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+/* Floating back-to-top entrance */
+@keyframes back-to-top-in {
+  from {
+    opacity: 0;
+    transform: translate3d(0, 10px, 0) scale(0.9);
+  }
+
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+/* Route view transitions — the router captures only the page content */
+@keyframes page-out {
+  from {
+    opacity: 1;
+  }
+
+  to {
+    opacity: 0;
+  }
+}
+
+@keyframes page-in {
+  from {
+    opacity: 0;
+    transform: translate3d(0, 10px, 0);
+  }
+
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
 /* ---------------------------------------------------------------------------
    Hero entrance choreography. Gated behind html.js-motion (added by the inline
    script in index.html, browser only): SSR HTML and JS-disabled visitors see
@@ -263,6 +348,12 @@
 html.js-motion .hero-enter {
   animation: fade-up 640ms var(--ease-emphasized) both;
   animation-delay: calc(var(--stagger, 0) * 90ms);
+}
+
+/* The headline rises line by line behind an overflow clip. */
+html.js-motion .hero-line-text {
+  animation: line-rise 900ms var(--ease-emphasized) both;
+  animation-delay: calc(80ms + var(--stagger, 0) * 90ms);
 }
 
 html.js-motion .hero-enter.hero-portrait {
@@ -357,8 +448,52 @@ html.js-motion .theme-icon {
     animation: name-sheen 6s var(--ease-emphasized) infinite;
   }
 
+  html.js-motion .hero-name {
+    animation: gradient-pan 10s ease-in-out infinite alternate;
+  }
+
+  html.js-motion .hero-status-dot::after {
+    animation: status-ping 2.6s var(--ease-standard) infinite;
+  }
+
   html.js-motion .scroll-cue-dot {
     animation: scroll-cue 2.4s var(--ease-standard) infinite;
+  }
+}
+
+/* Mobile menu links land in sequence */
+html.js-motion #mobile-navigation .mobile-nav-link {
+  animation: menu-item-in 380ms var(--ease-emphasized) both;
+  animation-delay: calc(40ms + var(--i, 0) * 45ms);
+}
+
+/* Floating control entrance */
+html.js-motion .back-to-top {
+  animation: back-to-top-in 260ms var(--ease-emphasized) both;
+}
+
+/* ---------------------------------------------------------------------------
+   Route transitions. The router already enables the View Transitions API;
+   naming only <main> keeps the sticky header and footer perfectly still while
+   the page content cross-fades and lifts.
+   --------------------------------------------------------------------------- */
+main {
+  view-transition-name: page-content;
+}
+
+::view-transition-old(root),
+::view-transition-new(root) {
+  animation: none;
+  mix-blend-mode: normal;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  ::view-transition-old(page-content) {
+    animation: page-out 140ms var(--ease-standard) both;
+  }
+
+  ::view-transition-new(page-content) {
+    animation: page-in 360ms var(--ease-emphasized) both;
   }
 }
 
@@ -411,5 +546,28 @@ html.js-motion .theme-icon {
   html.js-motion .reveal {
     opacity: 1;
     transform: none;
+  }
+
+  html.js-motion .hero-line-text,
+  html.js-motion #mobile-navigation .mobile-nav-link,
+  html.js-motion .back-to-top {
+    animation: none;
+    transform: none;
+  }
+
+  html.js-motion .hero-name {
+    animation: none;
+  }
+
+  ::view-transition-old(root),
+  ::view-transition-new(root),
+  ::view-transition-old(page-content),
+  ::view-transition-new(page-content) {
+    animation-duration: 0.01ms !important;
+  }
+
+  .cursor-dot,
+  .cursor-ring {
+    display: none;
   }
 }
