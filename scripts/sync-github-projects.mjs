@@ -19,15 +19,18 @@ import { existsSync } from 'node:fs';
 import { readFile, writeFile } from 'node:fs/promises';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { pickFromEnv, readDotEnv } from './env.mjs';
 
 const projectRoot = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const outputPath = path.join(projectRoot, 'src/app/core/data/projects.generated.ts');
 
-const USER = process.env.GITHUB_USER || 'CharafAZIZI';
-const TOKEN = process.env.GITHUB_TOKEN || '';
+// Real environment variables (CI, hosting) win over the git-ignored .env file.
+const fileValues = await readDotEnv();
+const USER = pickFromEnv(fileValues, 'GITHUB_USER') || 'CharafAZIZI';
+const TOKEN = pickFromEnv(fileValues, 'GITHUB_TOKEN');
 // Nothing is excluded by default: the portfolio repository itself is a project.
 const EXCLUDE = new Set(
-  (process.env.GITHUB_EXCLUDE || '')
+  pickFromEnv(fileValues, 'GITHUB_EXCLUDE')
     .split(',')
     .map((value) => value.trim().toLowerCase())
     .filter(Boolean),

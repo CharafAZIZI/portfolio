@@ -7,38 +7,17 @@
  * variables (CI, hosting build step) take precedence over .env.
  * Runs automatically via the npm prebuild/prestart/pretest hooks.
  */
-import { existsSync } from 'node:fs';
-import { readFile, writeFile } from 'node:fs/promises';
-import { fileURLToPath } from 'node:url';
+import { writeFile } from 'node:fs/promises';
 import path from 'node:path';
+import { pickFromEnv, projectRoot, readDotEnv, resolvePortfolioUrl } from './env.mjs';
 
-const projectRoot = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
-const envPath = path.join(projectRoot, '.env');
 const outputPath = path.join(projectRoot, 'src/app/core/config/local.config.ts');
 
-/** Minimal .env parser: KEY=VALUE lines, # comments, optional quotes. */
-function parseEnv(content) {
-  const values = {};
-  for (const rawLine of content.split(/\r?\n/)) {
-    const line = rawLine.trim();
-    if (!line || line.startsWith('#')) continue;
-    const separator = line.indexOf('=');
-    if (separator < 0) continue;
-    const key = line.slice(0, separator).trim();
-    let value = line.slice(separator + 1).trim();
-    if ((value.startsWith('"') && value.endsWith('"')) || (value.startsWith("'") && value.endsWith("'"))) {
-      value = value.slice(1, -1);
-    }
-    values[key] = value;
-  }
-  return values;
-}
-
-const fileValues = existsSync(envPath) ? parseEnv(await readFile(envPath, 'utf8')) : {};
-const pick = (key) => process.env[key] ?? fileValues[key] ?? '';
+const fileValues = await readDotEnv();
+const pick = (key) => pickFromEnv(fileValues, key);
 
 const overrides = {
-  portfolioUrl: pick('PORTFOLIO_URL'),
+  portfolioUrl: resolvePortfolioUrl(fileValues),
   emailjs: {
     serviceId: pick('EMAILJS_SERVICE_ID'),
     templateId: pick('EMAILJS_TEMPLATE_ID'),

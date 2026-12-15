@@ -128,10 +128,15 @@ The repository ships with `netlify.toml`: Node 24, `npm run build`, publish dire
 1. In Netlify: **Add new site → Import an existing project → GitHub → `CharafAZIZI/portfolio`**.
 2. Netlify reads the build settings from `netlify.toml`. Add these **build-time environment variables** (Site configuration → Environment variables):
    - `EMAILJS_SERVICE_ID`, `EMAILJS_TEMPLATE_ID`, `EMAILJS_PUBLIC_KEY` — contact form delivery.
-   - `PORTFOLIO_URL` — the final URL, e.g. `https://charaf-azizi.netlify.app` or your custom domain. Enables canonical/Open Graph URLs, the QR code, and JSON-LD.
+   - `PORTFOLIO_URL` — optional. Netlify's own `URL` variable is detected automatically, so canonical/Open Graph URLs, JSON-LD, the QR code, and the sitemap use the real domain without configuration. Set it only to force another value (e.g. a custom domain before it is attached).
    - Optional `GITHUB_TOKEN` — raises the GitHub API rate limit for the project import (public repositories work without it).
 3. Deploy. Every push to `main` triggers a production deploy automatically.
 4. Add the Netlify URL to the EmailJS allowlist (EmailJS → Account → General → Allowlist).
+5. Add the absolute sitemap URL to `public/robots.txt` once the final domain is known (the sitemap itself is generated on every build):
+
+   ```text
+   Sitemap: https://your-domain.example/sitemap.xml
+   ```
 
 CLI alternative:
 
@@ -139,12 +144,6 @@ CLI alternative:
 npx netlify-cli login
 npx netlify-cli init
 npx netlify-cli deploy --prod
-```
-
-After the first deploy, generate the sitemap with the real URL and add the `Sitemap:` line to `public/robots.txt`:
-
-```bash
-PORTFOLIO_URL=https://your-domain.example npm run sitemap
 ```
 
 Before deploying, run `npm ci`, `npm run build`, `npm test -- --watch=false`, and `npm run e2e`.
