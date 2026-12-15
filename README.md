@@ -115,18 +115,39 @@ The image is only rendered when the `image` field is set — experiences without
 
 ## Deployment
 
-Project pages are **prerendered**, so `dist/portfolio/browser/` works on any static host (GitHub Pages, Netlify, Vercel, OVH…). A Node host can also run the included SSR server:
+Project pages are **prerendered**, so `dist/portfolio/browser/` works on any static host. A Node host can also run the included SSR server:
 
 ```bash
 PORT=4000 node dist/portfolio/server/server.mjs
 ```
 
-Before deploying:
+### Netlify
 
-1. Fill in the EmailJS values above.
-2. Set `portfolioUrl` in `src/app/core/config/portfolio.config.ts` (enables canonical URLs, Open Graph/Twitter images, the QR code, and JSON-LD).
-3. Generate the sitemap with the real URL: `PORTFOLIO_URL=https://your-domain.example npm run sitemap`, then add the absolute sitemap URL to `public/robots.txt`.
-4. Run `npm ci`, `npm run build`, `npm test -- --watch=false`, and `npm run e2e`.
+The repository ships with `netlify.toml`: Node 24, `npm run build`, publish directory `dist/portfolio/browser`, SPA fallback, immutable caching for hashed bundles, and security headers. The Express SSR server is intentionally not deployed.
+
+1. In Netlify: **Add new site → Import an existing project → GitHub → `CharafAZIZI/portfolio`**.
+2. Netlify reads the build settings from `netlify.toml`. Add these **build-time environment variables** (Site configuration → Environment variables):
+   - `EMAILJS_SERVICE_ID`, `EMAILJS_TEMPLATE_ID`, `EMAILJS_PUBLIC_KEY` — contact form delivery.
+   - `PORTFOLIO_URL` — the final URL, e.g. `https://charaf-azizi.netlify.app` or your custom domain. Enables canonical/Open Graph URLs, the QR code, and JSON-LD.
+   - Optional `GITHUB_TOKEN` — raises the GitHub API rate limit for the project import (public repositories work without it).
+3. Deploy. Every push to `main` triggers a production deploy automatically.
+4. Add the Netlify URL to the EmailJS allowlist (EmailJS → Account → General → Allowlist).
+
+CLI alternative:
+
+```bash
+npx netlify-cli login
+npx netlify-cli init
+npx netlify-cli deploy --prod
+```
+
+After the first deploy, generate the sitemap with the real URL and add the `Sitemap:` line to `public/robots.txt`:
+
+```bash
+PORTFOLIO_URL=https://your-domain.example npm run sitemap
+```
+
+Before deploying, run `npm ci`, `npm run build`, `npm test -- --watch=false`, and `npm run e2e`.
 
 ## Project structure
 

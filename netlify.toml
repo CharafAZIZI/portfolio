@@ -1,0 +1,52 @@
+"$schema" = "https://open-api.netlify.com/netlify.schema.json"
+
+# Netlify deployment configuration.
+# The app is fully prerendered at build time, so Netlify only serves static files.
+# The Express server in dist/portfolio/server is intentionally not deployed.
+
+[build]
+  command = "npm run build"
+  publish = "dist/portfolio/browser"
+
+[build.environment]
+  NODE_VERSION = "24"
+
+[build.processing.html]
+  pretty_urls = true
+
+# SPA fallback for deep links. Prerendered files always take precedence because
+# redirects do not override existing assets unless `force = true`.
+[[redirects]]
+  from = "/*"
+  to = "/index.html"
+  status = 200
+
+[[headers]]
+  for = "/*"
+  [headers.values]
+    X-Content-Type-Options = "nosniff"
+    X-Frame-Options = "DENY"
+    Referrer-Policy = "strict-origin-when-cross-origin"
+    Permissions-Policy = "camera=(), microphone=(), geolocation=()"
+
+# Angular emits content-hashed JS/CSS bundles: cache them forever.
+[[headers]]
+  for = "/*.js"
+  [headers.values]
+    Cache-Control = "public, max-age=31536000, immutable"
+
+[[headers]]
+  for = "/*.css"
+  [headers.values]
+    Cache-Control = "public, max-age=31536000, immutable"
+
+# Non-hashed files can be replaced under the same name: refresh within the hour.
+[[headers]]
+  for = "/documents/*"
+  [headers.values]
+    Cache-Control = "public, max-age=3600"
+
+[[headers]]
+  for = "/images/*"
+  [headers.values]
+    Cache-Control = "public, max-age=3600"
